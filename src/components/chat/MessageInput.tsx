@@ -2,7 +2,7 @@
 "use client"
 
 import React, { useState, useRef } from 'react';
-import { Send, Sparkles, Loader2, PlusCircle, Smile, ImageIcon, X, Film } from 'lucide-react';
+import { Send, Sparkles, Loader2, PlusCircle, Smile, X, Film } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -74,8 +74,8 @@ export function MessageInput({ onSendMessage, conversationHistory, showAi = true
     if (file.size > 5 * 1024 * 1024) {
       toast({
         variant: "destructive",
-        title: "File troppo grande",
-        description: "Il file deve essere inferiore a 5MB."
+        title: "File too large",
+        description: "The file must be under 5MB."
       });
       return;
     }
@@ -110,7 +110,7 @@ export function MessageInput({ onSendMessage, conversationHistory, showAi = true
             onClick={() => setSuggestions([])}
             className="text-[11px] text-muted-foreground hover:underline"
           >
-            Cancella suggerimenti
+            Clear suggestions
           </button>
         </div>
       )}
@@ -118,7 +118,7 @@ export function MessageInput({ onSendMessage, conversationHistory, showAi = true
       {pendingMedia && (
         <div className="relative w-20 h-20 rounded-lg overflow-hidden border group bg-muted flex items-center justify-center">
           {pendingMedia.type === 'image' ? (
-            <img src={pendingMedia.url} className="w-full h-full object-cover" alt="Anteprima" />
+            <img src={pendingMedia.url} className="w-full h-full object-cover" alt="Preview" />
           ) : pendingMedia.type === 'video' ? (
             <Film className="w-8 h-8 text-muted-foreground" />
           ) : (
@@ -153,7 +153,7 @@ export function MessageInput({ onSendMessage, conversationHistory, showAi = true
         <Input
           value={content}
           onChange={(e) => setContent(e.target.value)}
-          placeholder="Scrivi un messaggio..."
+          placeholder="Type a message..."
           className="bg-transparent border-none focus-visible:ring-0 shadow-none h-11"
         />
 

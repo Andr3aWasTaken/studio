@@ -1,21 +1,20 @@
 
 "use client"
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { UserSidebar } from '@/components/layout/UserSidebar';
-import { MessageList, Message } from '@/components/chat/MessageList';
+import { MessageList } from '@/components/chat/MessageList';
 import { MessageInput } from '@/components/chat/MessageInput';
 import { useFirestore, useCollection, useUser, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, doc, serverTimestamp, setDoc } from 'firebase/firestore';
-import { Hash, Bell, Users, Search, Volume2, X, Loader2 } from 'lucide-react';
+import { Hash, Users, Search, Volume2, X, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { NotificationsPopover } from '@/components/chat/NotificationsPopover';
 
 export default function ChannelPage() {
   const { serverId, channelId } = useParams();
-  const router = useRouter();
   const db = useFirestore();
   const { user: currentUser } = useUser();
   
@@ -63,7 +62,7 @@ export default function ChannelPage() {
       id: newMessageRef.id,
       user: {
         id: currentUser.uid,
-        username: currentUser.displayName || 'Utente Nexus',
+        username: currentUser.displayName || 'Nexus User',
         avatar: currentUser.photoURL || `https://picsum.photos/seed/${currentUser.uid}/200/200`,
       },
       content,
@@ -72,7 +71,6 @@ export default function ChannelPage() {
       mediaType: media?.type || null,
     };
 
-    // Use setDoc for persistence
     setDoc(newMessageRef, messageData).catch(console.error);
   };
 
@@ -92,7 +90,7 @@ export default function ChannelPage() {
           <div className="h-12 border-b border-border/50 px-4 flex items-center justify-between shadow-sm bg-background/80 backdrop-blur-sm z-10 shrink-0">
             <div className="flex items-center gap-2 font-bold min-w-0">
               {currentChannel?.type === 'voice' ? <Volume2 className="w-4 h-4 text-muted-foreground" /> : <Hash className="w-4 h-4 text-muted-foreground" />}
-              <span className="truncate">{currentChannel?.name || "Seleziona un canale"}</span>
+              <span className="truncate">{currentChannel?.name || "Select a channel"}</span>
             </div>
             
             <div className="flex items-center gap-4 text-muted-foreground">
@@ -100,7 +98,7 @@ export default function ChannelPage() {
                 <div className="flex items-center bg-muted/50 rounded-lg px-2 h-8 animate-in slide-in-from-right-2 border">
                   <Search className="w-3.5 h-3.5 mr-2 text-primary/70" />
                   <Input 
-                    placeholder="Cerca nel canale..." 
+                    placeholder="Search in channel..." 
                     className="h-6 border-none bg-transparent focus-visible:ring-0 text-xs w-32 md:w-56"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
@@ -123,7 +121,7 @@ export default function ChannelPage() {
               {isMessagesLoading ? (
                 <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground">
                   <Loader2 className="w-8 h-8 animate-spin text-primary mb-2" />
-                  <p className="text-sm font-medium">Caricamento messaggi...</p>
+                  <p className="text-sm font-medium">Loading messages...</p>
                 </div>
               ) : (
                 <MessageList messages={filteredMessages} />
@@ -138,8 +136,8 @@ export default function ChannelPage() {
                 <Hash className="w-12 h-12 text-primary opacity-30" />
               </div>
               <div className="text-center px-8 max-w-sm">
-                <h2 className="text-2xl font-bold text-foreground mb-2">Benvenuto nel Nexus!</h2>
-                <p className="text-sm leading-relaxed">Seleziona un canale dalla barra a sinistra per iniziare a comunicare con la tua community.</p>
+                <h2 className="text-2xl font-bold text-foreground mb-2">Welcome to the Nexus!</h2>
+                <p className="text-sm leading-relaxed">Select a channel from the left sidebar to start communicating with your community.</p>
               </div>
             </div>
           )}

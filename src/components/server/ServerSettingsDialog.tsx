@@ -41,9 +41,9 @@ export function ServerSettingsDialog({ serverId }: { serverId: string }) {
         createdAt: new Date().toISOString()
       });
       setRoleName('');
-      toast({ title: "Ruolo aggiunto!" });
+      toast({ title: "Role added!" });
     } catch (e) {
-      toast({ title: "Errore", variant: "destructive" });
+      toast({ title: "Error", variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -53,9 +53,9 @@ export function ServerSettingsDialog({ serverId }: { serverId: string }) {
     if (!db) return;
     try {
       await deleteDoc(doc(db, 'servers', serverId, 'roles', id));
-      toast({ title: "Ruolo rimosso" });
+      toast({ title: "Role removed" });
     } catch (e) {
-      toast({ title: "Errore", variant: "destructive" });
+      toast({ title: "Error", variant: "destructive" });
     }
   };
 
@@ -70,20 +70,20 @@ export function ServerSettingsDialog({ serverId }: { serverId: string }) {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Shield className="w-5 h-5 text-primary" />
-            Impostazioni Ruoli Server
+            Server Roles Settings
           </DialogTitle>
         </DialogHeader>
         
         <div className="flex-1 overflow-hidden flex flex-col py-4 space-y-6">
           <div className="space-y-4 border p-4 rounded-xl bg-muted/30">
-            <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Crea nuovo ruolo</p>
+            <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Create new role</p>
             <div className="flex items-end gap-3">
               <div className="flex-1 space-y-2">
-                <Label>Nome Ruolo</Label>
-                <Input value={roleName} onChange={e => setRoleName(e.target.value)} placeholder="Moderatore, VIP..." />
+                <Label>Role Name</Label>
+                <Input value={roleName} onChange={e => setRoleName(e.target.value)} placeholder="Moderator, VIP..." />
               </div>
               <div className="space-y-2">
-                <Label>Colore</Label>
+                <Label>Color</Label>
                 <Input type="color" value={roleColor} onChange={e => setRoleColor(e.target.value)} className="w-20 p-1" />
               </div>
               <Button onClick={handleAddRole} disabled={loading || !roleName.trim()}>
@@ -93,7 +93,7 @@ export function ServerSettingsDialog({ serverId }: { serverId: string }) {
           </div>
 
           <div className="flex-1 flex flex-col space-y-2 overflow-hidden">
-            <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Ruoli esistenti ({roles?.length || 0})</p>
+            <p className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Existing Roles ({roles?.length || 0})</p>
             <ScrollArea className="flex-1 border rounded-xl p-2 bg-background">
               <div className="space-y-2">
                 {roles?.map(role => (
@@ -108,7 +108,7 @@ export function ServerSettingsDialog({ serverId }: { serverId: string }) {
                   </div>
                 ))}
                 {(!roles || roles.length === 0) && (
-                  <p className="text-center py-10 text-muted-foreground text-sm italic">Nessun ruolo creato.</p>
+                  <p className="text-center py-10 text-muted-foreground text-sm italic">No roles created.</p>
                 )}
               </div>
             </ScrollArea>

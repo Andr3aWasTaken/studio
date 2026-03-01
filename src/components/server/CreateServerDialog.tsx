@@ -37,23 +37,23 @@ export function CreateServerDialog() {
         createdAt: new Date().toISOString(),
       });
 
-      // Creiamo un canale generale di default
+      // Create default general channel
       const channelRef = doc(collection(db, 'servers', serverId, 'channels'));
       await setDoc(channelRef, {
         id: channelRef.id,
         serverId: serverId,
-        name: 'generale',
+        name: 'general',
         type: 'text',
         createdAt: new Date().toISOString(),
       });
 
-      toast({ title: "Server creato con successo!", description: "Benvenuto nel tuo nuovo spazio nel Nexus." });
+      toast({ title: "Server created successfully!", description: "Welcome to your new space in the Nexus." });
       setOpen(false);
       setName('');
       setIconUrl('');
     } catch (error) {
       console.error(error);
-      toast({ title: "Errore durante la creazione", variant: "destructive" });
+      toast({ title: "Error during creation", variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -69,44 +69,44 @@ export function CreateServerDialog() {
             </button>
           </DialogTrigger>
         </TooltipTrigger>
-        <TooltipContent side="right">Crea un Server</TooltipContent>
+        <TooltipContent side="right">Create a Server</TooltipContent>
       </Tooltip>
       <DialogContent className="rounded-2xl sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-2xl font-bold">
             <Server className="w-6 h-6 text-primary" />
-            Personalizza il tuo server
+            Customize your server
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-6 py-4">
           <div className="space-y-2">
-            <Label htmlFor="serverName" className="text-xs uppercase font-bold text-muted-foreground">Nome del Server</Label>
+            <Label htmlFor="serverName" className="text-xs uppercase font-bold text-muted-foreground">Server Name</Label>
             <Input 
               id="serverName" 
               className="h-11 rounded-lg bg-muted/30 focus-visible:ring-primary"
-              placeholder="es. La mia community" 
+              placeholder="e.g. My Community" 
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
               autoFocus
             />
             <p className="text-[10px] text-muted-foreground italic">
-              Al momento della creazione, verrà creato automaticamente un canale <span className="font-bold">#generale</span>.
+              A <span className="font-bold">#general</span> channel will be automatically created upon creation.
             </p>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="iconUrl" className="text-xs uppercase font-bold text-muted-foreground">URL Icona (opzionale)</Label>
+            <Label htmlFor="iconUrl" className="text-xs uppercase font-bold text-muted-foreground">Icon URL (optional)</Label>
             <Input 
               id="iconUrl" 
               className="h-11 rounded-lg bg-muted/30 focus-visible:ring-primary"
-              placeholder="https://immagine.jpg" 
+              placeholder="https://image.jpg" 
               value={iconUrl}
               onChange={(e) => setIconUrl(e.target.value)}
             />
           </div>
           <DialogFooter>
             <Button type="submit" disabled={isLoading || !name.trim()} className="w-full h-11 font-bold shadow-lg shadow-primary/20">
-              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Crea Server"}
+              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create Server"}
             </Button>
           </DialogFooter>
         </form>

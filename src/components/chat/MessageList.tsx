@@ -16,7 +16,7 @@ export interface Message {
     status?: string;
   };
   content: string;
-  timestamp: any; // Can be Date or Firestore Timestamp
+  timestamp: any;
   mediaUrl?: string;
   mediaType?: 'image' | 'video' | 'file';
 }
@@ -33,7 +33,6 @@ export function MessageList({ messages }: MessageListProps) {
     setMounted(true);
   }, []);
 
-  // Auto-scroll to bottom when messages change
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
@@ -46,7 +45,7 @@ export function MessageList({ messages }: MessageListProps) {
     if (message.mediaType === 'image') {
       return (
         <div className="mt-2 max-w-sm rounded-lg overflow-hidden border bg-muted shadow-sm">
-          <img src={message.mediaUrl} alt="Allegato" className="w-full h-auto object-cover max-h-80" />
+          <img src={message.mediaUrl} alt="Attachment" className="w-full h-auto object-cover max-h-80" />
         </div>
       );
     }
@@ -62,7 +61,7 @@ export function MessageList({ messages }: MessageListProps) {
     return (
       <div className="mt-2 flex items-center gap-2 p-3 bg-muted rounded-lg border max-w-xs shadow-sm">
         <FileIcon className="w-5 h-5 text-primary" />
-        <span className="text-xs truncate">Allegato file</span>
+        <span className="text-xs truncate">File attachment</span>
       </div>
     );
   };
@@ -82,8 +81,8 @@ export function MessageList({ messages }: MessageListProps) {
             <span className="text-3xl">💬</span>
           </div>
           <div className="text-center">
-            <p className="font-bold">Il Nexus è silenzioso...</p>
-            <p className="text-sm">Inizia la conversazione scrivendo un messaggio!</p>
+            <p className="font-bold">The Nexus is quiet...</p>
+            <p className="text-sm">Start the conversation by typing a message!</p>
           </div>
         </div>
       )}

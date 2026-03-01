@@ -2,7 +2,6 @@
 "use client"
 
 import React from 'react';
-import { User } from '@/lib/mock-data';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
@@ -13,12 +12,12 @@ interface UserSidebarProps {
 }
 
 export function UserSidebar({ users }: UserSidebarProps) {
-  // Se gli utenti provengono dal database (Firestore), normalizziamo i dati
+  // Normalize Firestore data
   const normalizedUsers = users.map(u => ({
     id: u.id,
-    username: u.username || 'Utente',
+    username: u.username || 'User',
     avatar: u.profilePictureUrl || `https://picsum.photos/seed/${u.id}/200/200`,
-    status: 'online', // Simuletiamo lo stato online per gli utenti del DB per ora
+    status: 'online', // Simulate online status for now
     statusMessage: u.statusMessage || ''
   }));
 
@@ -28,7 +27,7 @@ export function UserSidebar({ users }: UserSidebarProps) {
   return (
     <div className="w-60 bg-muted/50 hidden lg:flex flex-col border-l border-border/50 shrink-0">
       <div className="h-12 border-b border-border/50 px-4 flex items-center font-semibold text-sm">
-        Membri — {normalizedUsers.length}
+        Members — {normalizedUsers.length}
       </div>
       <ScrollArea className="flex-1">
         <div className="p-3 space-y-6">
@@ -56,7 +55,7 @@ export function UserSidebar({ users }: UserSidebarProps) {
           
           {normalizedUsers.length === 0 && (
             <p className="px-4 py-8 text-xs text-center text-muted-foreground italic">
-              Nessun membro trovato.
+              No members found.
             </p>
           )}
         </div>

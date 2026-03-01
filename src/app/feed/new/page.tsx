@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState } from 'react';
@@ -30,7 +31,7 @@ export default function NewPostPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !db) {
-      toast({ title: "Devi aver effettuato l'accesso per postare", variant: "destructive" });
+      toast({ title: "You must be logged in to post", variant: "destructive" });
       return;
     }
     if (!content.trim() && !mediaUrl.trim()) return;
@@ -41,7 +42,7 @@ export default function NewPostPage() {
     setDocumentNonBlocking(postRef, {
       id: postRef.id,
       authorId: user.uid,
-      authorName: user.displayName || 'Utente Anonimo',
+      authorName: user.displayName || 'Anonymous User',
       authorAvatar: user.photoURL || `https://picsum.photos/seed/${user.uid}/200/200`,
       content,
       mediaUrl: mediaType === 'text' ? '' : mediaUrl,
@@ -50,7 +51,7 @@ export default function NewPostPage() {
       createdAt: new Date().toISOString(),
     }, { merge: true });
 
-    toast({ title: "Post pubblicato nel Nexus!" });
+    toast({ title: "Post published to Nexus!" });
     setIsLoading(false);
     router.push('/feed');
   };
@@ -65,7 +66,7 @@ export default function NewPostPage() {
             onClick={() => router.back()}
           >
             <ArrowLeft className="w-4 h-4" />
-            Torna indietro
+            Go back
           </Button>
 
           <Card className="border-none shadow-xl bg-card">
@@ -75,18 +76,18 @@ export default function NewPostPage() {
                   <Sparkles className="w-6 h-6" />
                 </div>
                 <div>
-                  <CardTitle className="text-2xl">Crea un nuovo Post</CardTitle>
-                  <p className="text-sm text-muted-foreground">Personalizza il tuo contenuto multimediale per la community.</p>
+                  <CardTitle className="text-2xl">Create a New Post</CardTitle>
+                  <p className="text-sm text-muted-foreground">Customize your multimedia content for the community.</p>
                 </div>
               </div>
             </CardHeader>
             <form onSubmit={handleSubmit}>
               <CardContent className="p-8 space-y-8">
                 <div className="space-y-3">
-                  <Label htmlFor="content" className="text-base font-bold">Il tuo messaggio</Label>
+                  <Label htmlFor="content" className="text-base font-bold">Your message</Label>
                   <Textarea 
                     id="content" 
-                    placeholder="Cosa vuoi condividere oggi con il Nexus?" 
+                    placeholder="What do you want to share with the Nexus today?" 
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
                     className="resize-none h-40 text-lg focus-visible:ring-primary border-muted-foreground/20"
@@ -95,25 +96,25 @@ export default function NewPostPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                   <div className="space-y-3">
-                    <Label className="text-base font-bold">Tipo di Contenuto</Label>
+                    <Label className="text-base font-bold">Content Type</Label>
                     <Select value={mediaType} onValueChange={(value: any) => setMediaType(value)}>
                       <SelectTrigger className="h-12">
-                        <SelectValue placeholder="Scegli tipo" />
+                        <SelectValue placeholder="Choose type" />
                       </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="text">
                           <div className="flex items-center gap-2">
-                            <Type className="w-4 h-4 text-muted-foreground" /> Solo Testo
+                            <Type className="w-4 h-4 text-muted-foreground" /> Text Only
                           </div>
                         </SelectItem>
                         <SelectItem value="image">
                           <div className="flex items-center gap-2">
-                            <ImageIcon className="w-4 h-4 text-blue-500" /> Immagine
+                            <ImageIcon className="w-4 h-4 text-blue-500" /> Image
                           </div>
                         </SelectItem>
                         <SelectItem value="audio">
                           <div className="flex items-center gap-2">
-                            <Music className="w-4 h-4 text-purple-500" /> Audio / Canzone
+                            <Music className="w-4 h-4 text-purple-500" /> Audio / Song
                           </div>
                         </SelectItem>
                         <SelectItem value="video">
@@ -127,10 +128,10 @@ export default function NewPostPage() {
 
                   {mediaType !== 'text' && (
                     <div className="space-y-3">
-                      <Label htmlFor="media" className="text-base font-bold">Link del file</Label>
+                      <Label htmlFor="media" className="text-base font-bold">File link</Label>
                       <Input 
                         id="media" 
-                        placeholder="Incolla l'URL qui..." 
+                        placeholder="Paste URL here..." 
                         value={mediaUrl}
                         onChange={(e) => setMediaUrl(e.target.value)}
                         className="h-12 focus-visible:ring-primary"
@@ -143,10 +144,10 @@ export default function NewPostPage() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <AlertTriangle className="w-5 h-5 text-orange-600" />
-                      <Label htmlFor="nsfw" className="text-base font-bold text-orange-900">Contenuto NSFW</Label>
+                      <Label htmlFor="nsfw" className="text-base font-bold text-orange-900">NSFW Content</Label>
                     </div>
                     <p className="text-sm text-orange-700/70">
-                      Attiva questa opzione per offuscare automaticamente le immagini o i video sensibili.
+                      Enable this option to automatically blur sensitive images or videos.
                     </p>
                   </div>
                   <Switch 
@@ -164,7 +165,7 @@ export default function NewPostPage() {
                   onClick={() => router.back()}
                   disabled={isLoading}
                 >
-                  Annulla
+                  Cancel
                 </Button>
                 <Button 
                   type="submit" 
@@ -174,9 +175,9 @@ export default function NewPostPage() {
                   {isLoading ? (
                     <>
                       <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                      Pubblicazione...
+                      Publishing...
                     </>
-                  ) : "Pubblica nel Nexus"}
+                  ) : "Publish to Nexus"}
                 </Button>
               </CardFooter>
             </form>

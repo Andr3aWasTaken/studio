@@ -5,9 +5,8 @@ import React, { useState } from 'react';
 import { Card, CardHeader, CardContent, CardFooter } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Heart, MessageCircle, Share2, EyeOff, Eye, MoreHorizontal, Play, Music, Film } from 'lucide-react';
+import { Heart, MessageCircle, Share2, EyeOff, Eye, MoreHorizontal, Music, Film, AlertTriangle } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import { it } from 'date-fns/locale';
 import { cn } from '@/lib/utils';
 import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
@@ -43,9 +42,10 @@ export function FeedPostCard({ post }: FeedPostCardProps) {
 
   const handleLike = () => {
     if (!user) {
-      toast({ title: "Accedi per interagire", variant: "destructive" });
+      toast({ title: "Log in to interact", variant: "destructive" });
       return;
     }
+    // Placeholder for like logic
   };
 
   const renderMedia = () => {
@@ -98,9 +98,9 @@ export function FeedPostCard({ post }: FeedPostCardProps) {
             {isBlurred ? (
               <div className="flex flex-col items-center gap-2 p-2 bg-background/50 rounded-lg">
                 <AlertTriangle className="w-4 h-4 text-orange-500" />
-                <span className="text-xs">Audio contrassegnato come sensibile</span>
+                <span className="text-xs">Audio marked as sensitive</span>
                 <Button variant="outline" size="sm" onClick={() => setShowNsfw(true)} className="h-7 text-[10px]">
-                  Ascolta comunque
+                  Listen anyway
                 </Button>
               </div>
             ) : (
@@ -116,7 +116,7 @@ export function FeedPostCard({ post }: FeedPostCardProps) {
   const nsfwOverlay = () => (
     <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-white z-10">
       <EyeOff className="w-12 h-12 mb-4 opacity-80" />
-      <h4 className="text-lg font-bold mb-1">Contenuto Sensibile</h4>
+      <h4 className="text-lg font-bold mb-1">Sensitive Content</h4>
       <p className="text-sm opacity-90 mb-6 max-w-[250px]">
         NSFW (Not Safe For Work).
       </p>
@@ -125,7 +125,7 @@ export function FeedPostCard({ post }: FeedPostCardProps) {
         variant="secondary"
         className="rounded-full px-8 bg-white/20 backdrop-blur-md hover:bg-white/30 border-white/20"
       >
-        Mostra contenuto
+        Show content
       </Button>
     </div>
   );
@@ -138,7 +138,7 @@ export function FeedPostCard({ post }: FeedPostCardProps) {
       className="absolute top-2 right-2 bg-black/40 text-white hover:bg-black/60 backdrop-blur-md rounded-full h-8 px-3 text-[10px]"
     >
       <Eye className="w-3 h-3 mr-1" />
-      Nascondi
+      Hide
     </Button>
   );
 
@@ -155,7 +155,7 @@ export function FeedPostCard({ post }: FeedPostCardProps) {
               {authorName}
             </span>
             <span className="text-[11px] text-muted-foreground mt-1">
-              {post.createdAt ? formatDistanceToNow(new Date(post.createdAt), { addSuffix: true, locale: it }) : 'proprio ora'}
+              {post.createdAt ? formatDistanceToNow(new Date(post.createdAt), { addSuffix: true }) : 'just now'}
             </span>
           </div>
         </div>

@@ -12,7 +12,6 @@ import { doc, collection, addDoc } from 'firebase/firestore';
 import { MessageCircle, UserPlus, ShieldCheck, Calendar, Loader2 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
-import { it } from 'date-fns/locale';
 
 interface UserProfileDialogProps {
   userId: string;
@@ -38,11 +37,11 @@ export function UserProfileDialog({ userId, trigger }: UserProfileDialogProps) {
 
   const handleAddFriend = async () => {
     if (!currentUser || !db) {
-      toast({ title: "Accedi per aggiungere amici", variant: "destructive" });
+      toast({ title: "Log in to add friends", variant: "destructive" });
       return;
     }
     if (currentUser.uid === userId) {
-      toast({ title: "Non puoi aggiungere te stesso!", variant: "destructive" });
+      toast({ title: "You cannot add yourself!", variant: "destructive" });
       return;
     }
 
@@ -54,10 +53,10 @@ export function UserProfileDialog({ userId, trigger }: UserProfileDialogProps) {
         status: 'pending',
         createdAt: new Date().toISOString()
       });
-      toast({ title: "Richiesta di amicizia inviata!", description: "L'utente riceverà la tua notifica." });
+      toast({ title: "Friend request sent!", description: "The user will receive your notification." });
     } catch (error) {
       console.error(error);
-      toast({ title: "Errore nell'invio della richiesta", variant: "destructive" });
+      toast({ title: "Error sending request", variant: "destructive" });
     } finally {
       setIsSendingRequest(false);
     }
@@ -71,9 +70,8 @@ export function UserProfileDialog({ userId, trigger }: UserProfileDialogProps) {
         {trigger}
       </DialogTrigger>
       <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden border-none shadow-2xl bg-card">
-        {/* Titolo accessibile ma nascosto visivamente per non rompere il design dell'anteprima */}
         <DialogHeader className="sr-only">
-          <DialogTitle>Profilo di {profile?.username || 'Utente'}</DialogTitle>
+          <DialogTitle>Profile of {profile?.username || 'User'}</DialogTitle>
         </DialogHeader>
 
         {isLoading ? (
@@ -82,7 +80,6 @@ export function UserProfileDialog({ userId, trigger }: UserProfileDialogProps) {
           </div>
         ) : (
           <div className="flex flex-col">
-            {/* Header / Banner */}
             <div className="relative">
               <div className="h-24 bg-primary w-full overflow-hidden">
                 {profile?.bannerUrl ? (
@@ -99,12 +96,11 @@ export function UserProfileDialog({ userId, trigger }: UserProfileDialogProps) {
               </div>
             </div>
 
-            {/* Content */}
             <div className="pt-12 px-6 pb-6 space-y-4">
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
                   <h4 className="font-bold text-2xl flex items-center gap-2">
-                    {profile?.username || "Utente Nexus"}
+                    {profile?.username || "Nexus User"}
                     <span className="text-muted-foreground font-normal text-sm">#{userId.substring(0, 4)}</span>
                   </h4>
                   <Badge variant="secondary" className="bg-primary/10 text-primary border-none text-[10px] uppercase tracking-wider font-bold">
@@ -118,16 +114,16 @@ export function UserProfileDialog({ userId, trigger }: UserProfileDialogProps) {
 
               <div className="space-y-3">
                 <div className="space-y-1">
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Su di me</p>
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">About me</p>
                   <p className="text-sm text-foreground/80 leading-relaxed">
-                    {profile?.statusMessage || "Nessuna biografia disponibile."}
+                    {profile?.statusMessage || "No biography available."}
                   </p>
                 </div>
 
                 <div className="flex items-center gap-4 py-2 text-muted-foreground">
                   <div className="flex items-center gap-1.5 text-xs">
                     <Calendar className="w-3.5 h-3.5" />
-                    <span>Membro dal {profile?.createdAt ? format(new Date(profile.createdAt), 'MMM yyyy', { locale: it }) : '...'}</span>
+                    <span>Member since {profile?.createdAt ? format(new Date(profile.createdAt), 'MMM yyyy') : '...'}</span>
                   </div>
                 </div>
               </div>
@@ -140,7 +136,7 @@ export function UserProfileDialog({ userId, trigger }: UserProfileDialogProps) {
                     className="gap-2 font-bold"
                   >
                     <MessageCircle className="w-4 h-4" />
-                    Messaggio
+                    Message
                   </Button>
                   <Button 
                     onClick={handleAddFriend}
@@ -149,7 +145,7 @@ export function UserProfileDialog({ userId, trigger }: UserProfileDialogProps) {
                     className="gap-2 font-bold"
                   >
                     {isSendingRequest ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
-                    Amico
+                    Friend
                   </Button>
                 </div>
               )}

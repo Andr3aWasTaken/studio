@@ -4,7 +4,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Compass, MessageSquare, Rss, PlusCircle, Plus } from 'lucide-react';
+import { Compass, MessageSquare, Rss, PlusCircle } from 'lucide-react';
 import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
 import { collection, query } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
@@ -44,7 +44,7 @@ export function ServerSidebar() {
                 <MessageSquare className="text-sidebar-foreground group-hover:text-white" />
               </Link>
             </TooltipTrigger>
-            <TooltipContent side="right">Messaggi Diretti</TooltipContent>
+            <TooltipContent side="right">Direct Messages</TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -59,7 +59,7 @@ export function ServerSidebar() {
                 <Rss className="text-sidebar-foreground group-hover:text-white" />
               </Link>
             </TooltipTrigger>
-            <TooltipContent side="right">Feed Globale</TooltipContent>
+            <TooltipContent side="right">Global Feed</TooltipContent>
           </Tooltip>
 
           <Tooltip>
@@ -74,7 +74,7 @@ export function ServerSidebar() {
                 <PlusCircle className="w-6 h-6" />
               </Link>
             </TooltipTrigger>
-            <TooltipContent side="right">Crea Post</TooltipContent>
+            <TooltipContent side="right">Create Post</TooltipContent>
           </Tooltip>
         </div>
 
@@ -128,7 +128,7 @@ export function ServerSidebar() {
                 <Compass className="text-sidebar-foreground group-hover:text-white" />
               </Link>
             </TooltipTrigger>
-            <TooltipContent side="right">Scopri Server</TooltipContent>
+            <TooltipContent side="right">Discover Servers</TooltipContent>
           </Tooltip>
         </div>
       </TooltipProvider>

@@ -22,25 +22,25 @@ const MOCK_NOTIFICATIONS: Notification[] = [
   {
     id: '1',
     type: 'mention',
-    content: 'ti ha menzionato in #generale',
+    content: 'mentioned you in #general',
     sender: 'Sarah',
-    timestamp: '2 min fa',
+    timestamp: '2 min ago',
     read: false,
   },
   {
     id: '2',
     type: 'message',
-    content: 'ti ha inviato un messaggio privato',
+    content: 'sent you a private message',
     sender: 'Mike',
-    timestamp: '15 min fa',
+    timestamp: '15 min ago',
     read: false,
   },
   {
     id: '3',
     type: 'server',
-    content: 'Nuovo annuncio nel server "Nexus Core"',
-    sender: 'Sistema',
-    timestamp: '1 ora fa',
+    content: 'New announcement in "Nexus Core" server',
+    sender: 'System',
+    timestamp: '1 hour ago',
     read: true,
   }
 ];
@@ -76,10 +76,10 @@ export function NotificationsPopover() {
       </PopoverTrigger>
       <PopoverContent align="end" className="w-80 p-0 shadow-2xl border-none">
         <div className="flex items-center justify-between p-4 border-b">
-          <h3 className="font-bold text-sm">Notifiche</h3>
+          <h3 className="font-bold text-sm">Notifications</h3>
           <Button variant="ghost" size="sm" className="h-8 text-[11px] px-2 gap-1" onClick={markAllAsRead}>
             <Check className="w-3 h-3" />
-            Segna come lette
+            Mark as read
           </Button>
         </div>
         <ScrollArea className="h-[350px]">
@@ -107,13 +107,13 @@ export function NotificationsPopover() {
           ) : (
             <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
               <Bell className="w-8 h-8 opacity-20 mb-2" />
-              <p className="text-sm italic">Nessuna nuova notifica</p>
+              <p className="text-sm italic">No new notifications</p>
             </div>
           )}
         </ScrollArea>
         <div className="p-2 bg-muted/30 border-t">
           <Button variant="ghost" className="w-full text-xs h-8 text-primary font-bold">
-            Vedi tutte le notifiche
+            See all notifications
           </Button>
         </div>
       </PopoverContent>

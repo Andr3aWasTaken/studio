@@ -7,7 +7,7 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { MessageList, Message } from '@/components/chat/MessageList';
 import { MessageInput } from '@/components/chat/MessageInput';
 import { MOCK_USERS, CURRENT_USER } from '@/lib/mock-data';
-import { AtSign, Phone, Video, Search, UserPlus } from 'lucide-react';
+import { Phone, Video, Search, UserPlus } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 export default function DMPage() {
@@ -28,7 +28,7 @@ export default function DMPage() {
       {
         id: 'dm-init',
         user: otherUser,
-        content: `Ehilà ${CURRENT_USER.username}! Questo è l'inizio della nostra conversazione privata.`,
+        content: `Hey ${CURRENT_USER.username}! This is the beginning of our private conversation.`,
         timestamp: new Date(Date.now() - 4000000)
       }
     ]);

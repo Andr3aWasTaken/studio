@@ -27,7 +27,7 @@ export default function Home() {
       {
         id: 'm1',
         user: { id: 'bot', username: 'NexusBot', avatar: 'https://picsum.photos/seed/bot/200/200', status: 'online' },
-        content: "Benvenuto su NexusChat! Questa è la tua base per i Messaggi Diretti. Clicca su un amico nella barra laterale per iniziare a chattare, o esplora i server sulla sinistra.",
+        content: "Welcome to NexusChat! This is your base for Direct Messages. Click on a friend in the sidebar to start chatting, or explore the servers on the left.",
         timestamp: new Date(Date.now() - 3600000)
       }
     ]);
@@ -57,7 +57,7 @@ export default function Home() {
     <AppLayout>
       <div className="h-12 border-b border-border/50 px-4 flex items-center gap-2 shadow-sm bg-background/80 backdrop-blur-sm z-10 font-bold">
         <UserCircle className="w-5 h-5 text-muted-foreground" />
-        <span>Amici & Messaggi Diretti</span>
+        <span>Friends & Direct Messages</span>
       </div>
       
       <MessageList messages={messages} />
