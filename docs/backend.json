@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "UserProfile": {
@@ -17,6 +18,11 @@
         "profilePictureUrl": {
           "type": "string",
           "description": "URL to the user's profile picture.",
+          "format": "uri"
+        },
+        "bannerUrl": {
+          "type": "string",
+          "description": "URL to the user's profile banner (supports images and GIFs).",
           "format": "uri"
         },
         "statusMessage": {

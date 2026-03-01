@@ -1,49 +1,143 @@
 
 "use client"
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
-import { CURRENT_USER } from '@/lib/mock-data';
+import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { doc, setDoc } from 'firebase/firestore';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Camera, ShieldCheck, User as UserIcon, Palette } from 'lucide-react';
+import { Camera, ShieldCheck, User as UserIcon, Palette, Loader2, Image as ImageIcon } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
 export default function ProfilePage() {
-  const [username, setUsername] = useState(CURRENT_USER.username);
-  const [statusMessage, setStatusMessage] = useState(CURRENT_USER.statusMessage || '');
+  const { user, isUserLoading } = useUser();
+  const db = useFirestore();
 
-  const handleSave = () => {
-    toast({
-      title: "Profile Updated",
-      description: "Your changes have been saved successfully."
-    });
+  const userDocRef = useMemoFirebase(() => {
+    if (!db || !user?.uid) return null;
+    return doc(db, 'users', user.uid);
+  }, [db, user?.uid]);
+
+  const { data: profileData, isLoading: isProfileLoading } = useDoc(userDocRef);
+
+  const [isEditing, setIsEditing] = useState(false);
+  const [username, setUsername] = useState('');
+  const [statusMessage, setStatusMessage] = useState('');
+  const [avatarUrl, setAvatarUrl] = useState('');
+  const [bannerUrl, setBannerUrl] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (profileData) {
+      setUsername(profileData.username || '');
+      setStatusMessage(profileData.statusMessage || '');
+      setAvatarUrl(profileData.profilePictureUrl || '');
+      setBannerUrl(profileData.bannerUrl || '');
+    } else if (user) {
+      setUsername(user.displayName || '');
+      setAvatarUrl(user.photoURL || `https://picsum.photos/seed/${user.uid}/200/200`);
+    }
+  }, [profileData, user]);
+
+  const handleSave = async () => {
+    if (!user || !db) return;
+    
+    setIsSaving(true);
+    try {
+      await setDoc(doc(db, 'users', user.uid), {
+        id: user.uid,
+        username,
+        statusMessage,
+        profilePictureUrl: avatarUrl,
+        bannerUrl: bannerUrl,
+        updatedAt: new Date().toISOString(),
+        createdAt: profileData?.createdAt || new Date().toISOString()
+      }, { merge: true });
+
+      toast({
+        title: "Profilo Aggiornato",
+        description: "Le tue modifiche sono state salvate con successo."
+      });
+      setIsEditing(false);
+    } catch (error) {
+      console.error(error);
+      toast({
+        variant: "destructive",
+        title: "Errore",
+        description: "Impossibile salvare le modifiche."
+      });
+    } finally {
+      setIsSaving(false);
+    }
   };
+
+  if (isUserLoading || isProfileLoading) {
+    return (
+      <AppLayout>
+        <div className="flex-1 flex items-center justify-center">
+          <Loader2 className="w-10 h-10 animate-spin text-primary" />
+        </div>
+      </AppLayout>
+    );
+  }
+
+  if (!user) {
+    return (
+      <AppLayout>
+        <div className="flex-1 flex items-center justify-center p-8">
+          <Card className="max-w-md w-full text-center p-8">
+            <h2 className="text-xl font-bold mb-4">Accesso Richiesto</h2>
+            <p className="text-muted-foreground">Devi aver effettuato l'accesso per visualizzare e modificare il tuo profilo.</p>
+          </Card>
+        </div>
+      </AppLayout>
+    );
+  }
 
   return (
     <AppLayout>
-      <div className="flex-1 p-8 overflow-y-auto bg-muted/30">
+      <div className="flex-1 p-4 md:p-8 overflow-y-auto bg-muted/30">
         <div className="max-w-2xl mx-auto space-y-8">
           <header className="flex flex-col gap-2">
-            <h1 className="text-3xl font-bold">User Settings</h1>
-            <p className="text-muted-foreground">Personalize your identity across the Nexus.</p>
+            <h1 className="text-3xl font-bold">Impostazioni Utente</h1>
+            <p className="text-muted-foreground">Personalizza la tua identità nel Nexus.</p>
           </header>
 
-          <Card className="border-none shadow-sm">
-            <div className="h-32 bg-primary rounded-t-lg relative">
-              <div className="absolute -bottom-10 left-8 p-1.5 bg-card rounded-full shadow-lg">
-                <div className="relative group cursor-pointer">
-                  <Avatar className="w-24 h-24 border-4 border-card">
-                    <AvatarImage src={CURRENT_USER.avatar} />
-                    <AvatarFallback>{CURRENT_USER.username[0]}</AvatarFallback>
-                  </Avatar>
-                  <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Camera className="text-white w-6 h-6" />
+          <Card className="border-none shadow-sm overflow-hidden">
+            <div className="relative">
+              {/* Banner Area */}
+              <div className="h-40 md:h-48 bg-primary relative overflow-hidden">
+                {bannerUrl ? (
+                  <img src={bannerUrl} alt="Banner" className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-r from-primary to-accent opacity-50" />
+                )}
+                {isEditing && (
+                  <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
+                    <div className="bg-background/80 backdrop-blur-sm p-3 rounded-full shadow-lg">
+                      <ImageIcon className="w-6 h-6 text-primary" />
+                    </div>
                   </div>
+                )}
+              </div>
+
+              {/* Avatar Area */}
+              <div className="absolute -bottom-12 left-8 p-1.5 bg-card rounded-full shadow-lg">
+                <div className="relative group">
+                  <Avatar className="w-24 h-24 border-4 border-card">
+                    <AvatarImage src={avatarUrl} />
+                    <AvatarFallback>{username ? username[0] : '?'}</AvatarFallback>
+                  </Avatar>
+                  {isEditing && (
+                    <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center transition-opacity">
+                      <Camera className="text-white w-6 h-6" />
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -51,63 +145,116 @@ export default function ProfilePage() {
             <CardContent className="pt-16 pb-8 px-8 space-y-6">
               <div className="flex items-center justify-between border-b pb-4">
                 <div className="space-y-1">
-                  <h3 className="text-lg font-bold flex items-center gap-2">
-                    {username} <span className="text-muted-foreground font-normal text-sm">#0001</span>
+                  <h3 className="text-xl font-bold flex items-center gap-2">
+                    {username || 'Utente Nexus'} 
+                    <span className="text-muted-foreground font-normal text-sm">#{user.uid.substring(0, 4)}</span>
                   </h3>
                   <div className="flex items-center gap-2 text-xs bg-muted px-2 py-1 rounded w-fit">
                     <ShieldCheck className="w-3 h-3 text-primary" />
-                    Nexus Pro Member
+                    Membro Pro Nexus
                   </div>
                 </div>
-                <Button variant="outline" size="sm">Edit User Profile</Button>
+                {!isEditing && (
+                  <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
+                    Modifica Profilo Utente
+                  </Button>
+                )}
               </div>
 
-              <div className="grid gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="username" className="text-xs uppercase font-bold text-muted-foreground">Display Name</Label>
-                  <div className="relative">
-                    <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                    <Input 
-                      id="username" 
-                      value={username} 
-                      onChange={(e) => setUsername(e.target.value)} 
-                      className="pl-10"
+              {isEditing ? (
+                <div className="grid gap-6">
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div className="space-y-2">
+                      <Label htmlFor="username" className="text-xs uppercase font-bold text-muted-foreground">Nome Visualizzato</Label>
+                      <div className="relative">
+                        <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                        <Input 
+                          id="username" 
+                          value={username} 
+                          onChange={(e) => setUsername(e.target.value)} 
+                          className="pl-10"
+                          placeholder="Il tuo nome..."
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="avatar" className="text-xs uppercase font-bold text-muted-foreground">URL Avatar (Immagine o GIF)</Label>
+                      <div className="relative">
+                        <Camera className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                        <Input 
+                          id="avatar" 
+                          value={avatarUrl} 
+                          onChange={(e) => setAvatarUrl(e.target.value)} 
+                          className="pl-10"
+                          placeholder="https://..."
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="banner" className="text-xs uppercase font-bold text-muted-foreground">URL Banner (Immagine o GIF)</Label>
+                    <div className="relative">
+                      <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                      <Input 
+                        id="banner" 
+                        value={bannerUrl} 
+                        onChange={(e) => setBannerUrl(e.target.value)} 
+                        className="pl-10"
+                        placeholder="https://..."
+                      />
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label htmlFor="status" className="text-xs uppercase font-bold text-muted-foreground">Su di me</Label>
+                    <Textarea 
+                      id="status" 
+                      value={statusMessage} 
+                      onChange={(e) => setStatusMessage(e.target.value)} 
+                      placeholder="Racconta qualcosa di te..."
+                      className="resize-none h-24"
                     />
                   </div>
                 </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="status" className="text-xs uppercase font-bold text-muted-foreground">About Me</Label>
-                  <Textarea 
-                    id="status" 
-                    value={statusMessage} 
-                    onChange={(e) => setStatusMessage(e.target.value)} 
-                    placeholder="Tell everyone what you're up to..."
-                    className="resize-none h-24"
-                  />
+              ) : (
+                <div className="space-y-4">
+                  <div className="space-y-1">
+                    <p className="text-xs uppercase font-bold text-muted-foreground">Su di me</p>
+                    <p className="text-sm whitespace-pre-wrap leading-relaxed">
+                      {statusMessage || 'Nessuna informazione fornita.'}
+                    </p>
+                  </div>
                 </div>
-              </div>
+              )}
             </CardContent>
-            <CardFooter className="bg-muted/50 rounded-b-lg border-t px-8 py-4 flex justify-between">
+            
+            <CardFooter className="bg-muted/50 rounded-b-lg border-t px-8 py-4 flex justify-between items-center">
               <p className="text-xs text-muted-foreground flex items-center gap-2">
                 <Palette className="w-4 h-4" />
-                Customize your theme, banner, and more.
+                {isEditing ? 'Stai personalizzando il tuo spazio.' : 'Personalizza il tuo tema e altro.'}
               </p>
-              <div className="flex gap-3">
-                <Button variant="ghost" size="sm">Reset</Button>
-                <Button size="sm" onClick={handleSave}>Save Changes</Button>
-              </div>
+              {isEditing && (
+                <div className="flex gap-3">
+                  <Button variant="ghost" size="sm" onClick={() => setIsEditing(false)} disabled={isSaving}>Annulla</Button>
+                  <Button size="sm" onClick={handleSave} disabled={isSaving}>
+                    {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+                    Salva Modifiche
+                  </Button>
+                </div>
+              )}
             </CardFooter>
           </Card>
 
           <Card className="border-none shadow-sm bg-destructive/5 border-destructive/20 overflow-hidden">
             <CardHeader>
-              <CardTitle className="text-destructive">Danger Zone</CardTitle>
-              <CardDescription>Actions here cannot be undone. Please be careful.</CardDescription>
+              <CardTitle className="text-destructive">Zona Pericolosa</CardTitle>
+              <CardDescription>Queste azioni sono irreversibili. Fai attenzione.</CardDescription>
             </CardHeader>
             <CardFooter className="bg-destructive/10 pt-4 flex gap-4">
-              <Button variant="destructive" size="sm">Delete Account</Button>
-              <Button variant="outline" size="sm">Disable Account</Button>
+              <Button variant="destructive" size="sm">Elimina Account</Button>
+              <Button variant="outline" size="sm">Disabilita Account</Button>
             </CardFooter>
           </Card>
         </div>
