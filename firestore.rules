@@ -1,3 +1,4 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -54,6 +55,13 @@ service cloud.firestore {
         allow read: if true;
         allow write: if isSignedIn();
       }
+    }
+
+    // Richieste di Amicizia
+    match /friendRequests/{requestId} {
+      allow get, list: if isSignedIn() && (resource.data.fromId == request.auth.uid || resource.data.toId == request.auth.uid);
+      allow create: if isSignedIn() && request.resource.data.fromId == request.auth.uid;
+      allow update, delete: if isSignedIn() && (resource.data.fromId == request.auth.uid || resource.data.toId == request.auth.uid);
     }
   }
 }

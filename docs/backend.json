@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "UserProfile": {
@@ -75,6 +76,20 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "authorId", "authorName", "createdAt"]
+    },
+    "FriendRequest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "FriendRequest",
+      "type": "object",
+      "description": "A friend request between users.",
+      "properties": {
+        "id": { "type": "string" },
+        "fromId": { "type": "string" },
+        "toId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fromId", "toId", "status", "createdAt"]
     }
   },
   "auth": {
@@ -120,6 +135,14 @@
           "entityName": "FeedPost",
           "schema": { "$ref": "#/backend/entities/FeedPost" },
           "description": "Global feed posts."
+        }
+      },
+      {
+        "path": "/friendRequests/{requestId}",
+        "definition": {
+          "entityName": "FriendRequest",
+          "schema": { "$ref": "#/backend/entities/FriendRequest" },
+          "description": "Friend requests."
         }
       }
     ]

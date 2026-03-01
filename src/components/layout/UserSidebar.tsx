@@ -6,6 +6,7 @@ import { User } from '@/lib/mock-data';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
+import { UserProfileDialog } from '@/components/user/UserProfileDialog';
 
 interface UserSidebarProps {
   users: User[];
@@ -49,30 +50,35 @@ export function UserSidebar({ users }: UserSidebarProps) {
 
 function UserRow({ user }: { user: User }) {
   return (
-    <div className="flex items-center gap-3 px-2 py-1.5 rounded-md hover:bg-muted-foreground/10 cursor-pointer transition-colors group">
-      <div className="relative">
-        <Avatar className="w-8 h-8 opacity-90 group-hover:opacity-100 transition-opacity">
-          <AvatarImage src={user.avatar} />
-          <AvatarFallback>{user.username[0]}</AvatarFallback>
-        </Avatar>
-        <div className={cn(
-          "absolute bottom-0 right-0 w-3 h-3 border-2 border-background rounded-full",
-          user.status === 'online' ? "bg-green-500" : user.status === 'idle' ? "bg-yellow-500" : user.status === 'dnd' ? "bg-red-500" : "bg-gray-400"
-        )} />
-      </div>
-      <div className="flex flex-col min-w-0">
-        <span className={cn(
-          "text-sm font-medium truncate",
-          user.status === 'offline' ? "text-muted-foreground" : "text-foreground"
-        )}>
-          {user.username}
-        </span>
-        {user.statusMessage && (
-          <span className="text-[10px] text-muted-foreground truncate italic">
-            {user.statusMessage}
-          </span>
-        )}
-      </div>
-    </div>
+    <UserProfileDialog 
+      userId={user.id} 
+      trigger={
+        <div className="flex items-center gap-3 px-2 py-1.5 rounded-md hover:bg-muted-foreground/10 cursor-pointer transition-colors group">
+          <div className="relative">
+            <Avatar className="w-8 h-8 opacity-90 group-hover:opacity-100 transition-opacity">
+              <AvatarImage src={user.avatar} />
+              <AvatarFallback>{user.username[0]}</AvatarFallback>
+            </Avatar>
+            <div className={cn(
+              "absolute bottom-0 right-0 w-3 h-3 border-2 border-background rounded-full",
+              user.status === 'online' ? "bg-green-500" : user.status === 'idle' ? "bg-yellow-500" : user.status === 'dnd' ? "bg-red-500" : "bg-gray-400"
+            )} />
+          </div>
+          <div className="flex flex-col min-w-0">
+            <span className={cn(
+              "text-sm font-medium truncate",
+              user.status === 'offline' ? "text-muted-foreground" : "text-foreground"
+            )}>
+              {user.username}
+            </span>
+            {user.statusMessage && (
+              <span className="text-[10px] text-muted-foreground truncate italic">
+                {user.statusMessage}
+              </span>
+            )}
+          </div>
+        </div>
+      }
+    />
   );
 }

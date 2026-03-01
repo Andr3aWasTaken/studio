@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { FileIcon, PlayCircle } from 'lucide-react';
+import { UserProfileDialog } from '@/components/user/UserProfileDialog';
 
 export interface Message {
   id: string;
@@ -67,15 +68,25 @@ export function MessageList({ messages }: MessageListProps) {
       )}
       {messages.map((message) => (
         <div key={message.id} className="group flex items-start gap-4 hover:bg-muted/30 -mx-4 px-4 py-1 transition-colors">
-          <Avatar className="mt-1 w-10 h-10 rounded-lg shrink-0">
-            <AvatarImage src={message.user.avatar} />
-            <AvatarFallback>{message.user.username[0]}</AvatarFallback>
-          </Avatar>
+          <UserProfileDialog 
+            userId={message.user.id} 
+            trigger={
+              <Avatar className="mt-1 w-10 h-10 rounded-lg shrink-0 cursor-pointer transition-transform active:scale-95">
+                <AvatarImage src={message.user.avatar} />
+                <AvatarFallback>{message.user.username[0]}</AvatarFallback>
+              </Avatar>
+            }
+          />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2">
-              <span className="font-bold text-primary hover:underline cursor-pointer">
-                {message.user.username}
-              </span>
+              <UserProfileDialog 
+                userId={message.user.id} 
+                trigger={
+                  <span className="font-bold text-primary hover:underline cursor-pointer">
+                    {message.user.username}
+                  </span>
+                }
+              />
               <span className="text-[10px] text-muted-foreground">
                 {mounted ? format(new Date(message.timestamp), 'HH:mm') : '--:--'}
               </span>
