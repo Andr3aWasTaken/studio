@@ -51,13 +51,13 @@ export default function ProfilePage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Aumentato il limite a 20MB come richiesto (Firestore ha comunque un limite di 1MB per documento)
-    const MAX_SIZE = 20 * 1024 * 1024; 
+    // Limite impostato a 5MB
+    const MAX_SIZE = 5 * 1024 * 1024; 
     if (file.size > MAX_SIZE) {
       toast({
         variant: "destructive",
         title: "File troppo grande",
-        description: "L'immagine deve essere inferiore a 20MB."
+        description: "L'immagine deve essere inferiore a 5MB."
       });
       return;
     }
@@ -166,7 +166,7 @@ export default function ProfilePage() {
                     <div className="bg-background/80 backdrop-blur-sm p-3 rounded-full shadow-lg mb-2">
                       <ImageIcon className="w-6 h-6 text-primary" />
                     </div>
-                    <span className="text-white text-xs font-bold uppercase tracking-wider bg-black/50 px-3 py-1 rounded-full">Carica Banner (GIF OK, Max 20MB)</span>
+                    <span className="text-white text-xs font-bold uppercase tracking-wider bg-black/50 px-3 py-1 rounded-full">Carica Banner (Max 5MB)</span>
                   </div>
                 )}
                 <input 
@@ -264,7 +264,7 @@ export default function ProfilePage() {
                       onClick={() => bannerInputRef.current?.click()}
                     >
                       <ImageIcon className="w-4 h-4" />
-                      Scegli Banner o GIF (Max 20MB)
+                      Scegli Banner o GIF (Max 5MB)
                     </Button>
                   </div>
 
@@ -294,7 +294,7 @@ export default function ProfilePage() {
             <CardFooter className="bg-muted/50 rounded-b-lg border-t px-8 py-4 flex justify-between items-center">
               <p className="text-xs text-muted-foreground flex items-center gap-2">
                 <Palette className="w-4 h-4" />
-                {isEditing ? 'Stai caricando contenuti multimediali di grandi dimensioni.' : 'Personalizza il tuo tema e altro.'}
+                {isEditing ? 'Stai caricando contenuti multimediali.' : 'Personalizza il tuo tema e altro.'}
               </p>
               {isEditing && (
                 <div className="flex gap-3">
