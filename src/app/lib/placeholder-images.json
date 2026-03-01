@@ -1,0 +1,35 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "user-avatar-1",
+      "description": "User profile avatar",
+      "imageUrl": "https://picsum.photos/seed/user1/200/200",
+      "imageHint": "portrait avatar"
+    },
+    {
+      "id": "user-avatar-2",
+      "description": "User profile avatar 2",
+      "imageUrl": "https://picsum.photos/seed/user2/200/200",
+      "imageHint": "face profile"
+    },
+    {
+      "id": "server-icon-1",
+      "description": "Gaming community server icon",
+      "imageUrl": "https://picsum.photos/seed/game1/200/200",
+      "imageHint": "gaming logo"
+    },
+    {
+      "id": "server-icon-2",
+      "description": "Art community server icon",
+      "imageUrl": "https://picsum.photos/seed/art1/200/200",
+      "imageHint": "abstract art"
+    },
+    {
+      "id": "server-icon-3",
+      "description": "Tech community server icon",
+      "imageUrl": "https://picsum.photos/seed/tech1/200/200",
+      "imageHint": "technology circuit"
+    }
+  ]
+}
