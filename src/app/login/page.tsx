@@ -31,7 +31,6 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
     initiateEmailSignIn(auth, email, password);
-    // L'autenticazione è gestita dal provider, il redirect avviene tramite l'useEffect sopra
   };
 
   const handleSignup = (e: React.FormEvent) => {
@@ -68,8 +67,8 @@ export default function LoginPage() {
           <CardContent className="pt-6">
             <Tabs defaultValue="login" className="w-full">
               <TabsList className="grid w-full grid-cols-2 mb-8">
-                <TabsTrigger value="login">Accedi</TabsTrigger>
-                <TabsTrigger value="signup">Registrati</TabsTrigger>
+                <TabsTrigger value="login">Login</TabsTrigger>
+                <TabsTrigger value="signup">Sign Up</TabsTrigger>
               </TabsList>
 
               <TabsContent value="login" className="space-y-4">
@@ -81,7 +80,7 @@ export default function LoginPage() {
                       <Input 
                         id="email-login" 
                         type="email" 
-                        placeholder="nome@esempio.com" 
+                        placeholder="name@example.com" 
                         className="pl-10"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
@@ -105,7 +104,7 @@ export default function LoginPage() {
                   </div>
                   <Button type="submit" className="w-full h-11" disabled={isLoading}>
                     {isLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <LogIn className="w-4 h-4 mr-2" />}
-                    Accedi al Nexus
+                    Enter Nexus
                   </Button>
                 </form>
               </TabsContent>
@@ -119,7 +118,7 @@ export default function LoginPage() {
                       <Input 
                         id="email-signup" 
                         type="email" 
-                        placeholder="nome@esempio.com" 
+                        placeholder="name@example.com" 
                         className="pl-10"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
@@ -143,7 +142,7 @@ export default function LoginPage() {
                   </div>
                   <Button type="submit" className="w-full h-11" disabled={isLoading}>
                     {isLoading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <UserPlus className="w-4 h-4 mr-2" />}
-                    Crea Account
+                    Create Account
                   </Button>
                 </form>
               </TabsContent>
@@ -152,14 +151,14 @@ export default function LoginPage() {
           <CardFooter className="flex flex-col space-y-4 border-t pt-4">
             <div className="relative w-full">
               <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
-              <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-muted-foreground">Oppure</span></div>
+              <div className="relative flex justify-center text-xs uppercase"><span className="bg-card px-2 text-muted-foreground">Or</span></div>
             </div>
             <Button variant="outline" className="w-full h-11" onClick={handleAnonymous} disabled={isLoading}>
               <Ghost className="w-4 h-4 mr-2" />
-              Entra come Ospite Anonimo
+              Enter as Guest
             </Button>
             <p className="text-center text-[11px] text-muted-foreground px-4">
-              Effettuando l'accesso, accetti i nostri Termini di Servizio e la Privacy Policy del Nexus.
+              By logging in, you agree to our Terms of Service and Nexus Privacy Policy.
             </p>
           </CardFooter>
         </Card>

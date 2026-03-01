@@ -100,7 +100,7 @@ export function ChannelSidebar() {
               <div className="space-y-1">
                 <div className="flex items-center justify-between px-2 mb-2">
                   <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-                    Canali di Testo
+                    Text Channels
                   </p>
                   {isOwner && <AddChannelDialog serverId={serverId as string} type="text" />}
                 </div>
@@ -122,7 +122,7 @@ export function ChannelSidebar() {
               <div className="space-y-1">
                 <div className="flex items-center justify-between px-2 mb-2">
                   <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
-                    Canali Vocali
+                    Voice Channels
                   </p>
                   {isOwner && <AddChannelDialog serverId={serverId as string} type="voice" />}
                 </div>
@@ -143,7 +143,7 @@ export function ChannelSidebar() {
                  <Hash className="w-6 h-6" />
                </div>
                <p className="px-4 text-xs text-muted-foreground italic leading-relaxed">
-                 Seleziona un server per vedere i canali o esplora il feed globale.
+                 Select a server to see channels or explore the global feed.
                </p>
              </div>
           )}
@@ -162,7 +162,7 @@ export function ChannelSidebar() {
                 <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 border-2 border-muted rounded-full bg-green-500 shadow-sm" />
               </div>
               <div className="flex flex-col min-w-0 flex-1">
-                <span className="text-xs font-bold truncate group-hover:text-primary">{profileData?.username || user?.displayName || "Utente Nexus"}</span>
+                <span className="text-xs font-bold truncate group-hover:text-primary">{profileData?.username || user?.displayName || "Nexus User"}</span>
                 <span className="text-[9px] text-muted-foreground truncate uppercase font-bold tracking-tighter opacity-70">Online</span>
               </div>
             </div>
@@ -187,26 +187,26 @@ export function ChannelSidebar() {
             <div className="pt-10 px-4 pb-4 space-y-3">
               <div className="space-y-1">
                 <h4 className="font-bold text-lg flex items-center gap-2">
-                  {profileData?.username || user?.displayName || "Utente Nexus"}
+                  {profileData?.username || user?.displayName || "Nexus User"}
                   <span className="text-muted-foreground font-normal text-xs">#{user?.uid.substring(0, 4)}</span>
                 </h4>
                 <div className="flex items-center gap-2 text-[10px] bg-primary/10 px-2 py-0.5 rounded-md uppercase font-bold text-primary w-fit">
                   <ShieldCheck className="w-3 h-3" />
-                  Membro Nexus
+                  Nexus Member
                 </div>
               </div>
               <div className="h-px bg-border/30" />
               <div className="space-y-1">
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Su di me</p>
+                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">About Me</p>
                 <p className="text-xs text-foreground/80 line-clamp-3 leading-relaxed italic">
-                  {profileData?.statusMessage || "Nessuna biografia impostata."}
+                  {profileData?.statusMessage || "No biography set."}
                 </p>
               </div>
               <div className="pt-2 flex flex-col gap-2">
                 <Button asChild size="sm" variant="secondary" className="w-full h-8 text-xs font-bold rounded-lg shadow-sm">
                   <Link href="/profile">
                     <Settings className="w-3 h-3 mr-2" />
-                    Modifica Profilo
+                    Edit Profile
                   </Link>
                 </Button>
               </div>
@@ -252,11 +252,11 @@ function AddChannelDialog({ serverId, type: initialType }: { serverId: string, t
         type,
         createdAt: new Date().toISOString()
       });
-      toast({ title: "Canale creato con successo!" });
+      toast({ title: "Channel created successfully!" });
       setOpen(false);
       setName('');
     } catch (e) {
-      toast({ title: "Errore durante la creazione", variant: "destructive" });
+      toast({ title: "Error creating channel", variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -273,12 +273,12 @@ function AddChannelDialog({ serverId, type: initialType }: { serverId: string, t
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Plus className="w-5 h-5 text-primary" />
-            Crea nuovo canale
+            Create New Channel
           </DialogTitle>
         </DialogHeader>
         <form onSubmit={handleAdd} className="space-y-5 py-4">
           <div className="space-y-2">
-            <Label htmlFor="channelName" className="text-xs uppercase font-bold text-muted-foreground">Nome Canale</Label>
+            <Label htmlFor="channelName" className="text-xs uppercase font-bold text-muted-foreground">Channel Name</Label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-bold opacity-50">#</span>
               <Input 
@@ -286,26 +286,26 @@ function AddChannelDialog({ serverId, type: initialType }: { serverId: string, t
                 className="pl-7 h-11 rounded-lg bg-muted/30 focus-visible:ring-primary"
                 value={name} 
                 onChange={e => setName(e.target.value)} 
-                placeholder="es. generale-chat" 
+                placeholder="e.g. general-chat" 
                 required 
               />
             </div>
           </div>
           <div className="space-y-2">
-            <Label className="text-xs uppercase font-bold text-muted-foreground">Tipo di canale</Label>
+            <Label className="text-xs uppercase font-bold text-muted-foreground">Channel Type</Label>
             <Select value={type} onValueChange={(v: any) => setType(v)}>
               <SelectTrigger className="h-11 rounded-lg">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="rounded-lg shadow-xl border-none">
-                <SelectItem value="text" className="rounded-md">Testo — Chatta via messaggi</SelectItem>
-                <SelectItem value="voice" className="rounded-md">Voce — Parla con la community</SelectItem>
+                <SelectItem value="text" className="rounded-md">Text — Chat via messages</SelectItem>
+                <SelectItem value="voice" className="rounded-md">Voice — Speak with community</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <DialogFooter>
             <Button type="submit" disabled={loading} className="w-full h-11 font-bold shadow-lg shadow-primary/20">
-              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Crea Canale"}
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create Channel"}
             </Button>
           </DialogFooter>
         </form>

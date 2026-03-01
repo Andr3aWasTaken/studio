@@ -12,6 +12,7 @@
         "profilePictureUrl": { "type": "string", "format": "uri" },
         "bannerUrl": { "type": "string", "format": "uri" },
         "statusMessage": { "type": "string" },
+        "language": { "type": "string", "enum": ["en", "it", "es", "fr", "de"], "default": "en" },
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "username", "createdAt"]

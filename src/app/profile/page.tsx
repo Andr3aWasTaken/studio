@@ -1,3 +1,4 @@
+
 "use client"
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -11,8 +12,17 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Camera, ShieldCheck, User as UserIcon, Palette, Loader2, Image as ImageIcon, Upload } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Camera, ShieldCheck, User as UserIcon, Palette, Loader2, Image as ImageIcon, Upload, Languages } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+
+const LANGUAGES = [
+  { value: 'en', label: 'English' },
+  { value: 'it', label: 'Italiano' },
+  { value: 'es', label: 'Español' },
+  { value: 'fr', label: 'Français' },
+  { value: 'de', label: 'Deutsch' },
+];
 
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
@@ -33,6 +43,7 @@ export default function ProfilePage() {
   const [statusMessage, setStatusMessage] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
   const [bannerUrl, setBannerUrl] = useState('');
+  const [language, setLanguage] = useState('en');
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
@@ -41,6 +52,7 @@ export default function ProfilePage() {
       setStatusMessage(profileData.statusMessage || '');
       setAvatarUrl(profileData.profilePictureUrl || '');
       setBannerUrl(profileData.bannerUrl || '');
+      setLanguage(profileData.language || 'en');
     } else if (user) {
       setUsername(user.displayName || '');
       setAvatarUrl(user.photoURL || `https://picsum.photos/seed/${user.uid}/200/200`);
@@ -51,13 +63,12 @@ export default function ProfilePage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // Limite impostato a 5MB
     const MAX_SIZE = 5 * 1024 * 1024; 
     if (file.size > MAX_SIZE) {
       toast({
         variant: "destructive",
-        title: "File troppo grande",
-        description: "L'immagine deve essere inferiore a 5MB."
+        title: "File too large",
+        description: "Image must be under 5MB."
       });
       return;
     }
@@ -71,8 +82,8 @@ export default function ProfilePage() {
         setBannerUrl(base64String);
       }
       toast({
-        title: "Immagine caricata",
-        description: `Nuova ${type === 'avatar' ? 'foto profilo' : 'immagine banner'} pronta per essere salvata.`
+        title: "Image uploaded",
+        description: `New ${type === 'avatar' ? 'profile picture' : 'banner image'} is ready to be saved.`
       });
     };
     reader.readAsDataURL(file);
@@ -90,13 +101,14 @@ export default function ProfilePage() {
       statusMessage,
       profilePictureUrl: avatarUrl,
       bannerUrl: bannerUrl,
+      language,
       updatedAt: new Date().toISOString(),
       createdAt: profileData?.createdAt || new Date().toISOString()
     }, { merge: true });
 
     toast({
-      title: "Profilo Aggiornato",
-      description: "Le tue modifiche sono state salvate con successo."
+      title: "Profile Updated",
+      description: "Your changes have been saved successfully."
     });
     setIsEditing(false);
     setIsSaving(false);
@@ -117,8 +129,8 @@ export default function ProfilePage() {
       <AppLayout>
         <div className="flex-1 flex items-center justify-center p-8">
           <Card className="max-w-md w-full text-center p-8">
-            <h2 className="text-xl font-bold mb-4">Accesso Richiesto</h2>
-            <p className="text-muted-foreground">Devi aver effettuato l'accesso per visualizzare e modificare il tuo profilo.</p>
+            <h2 className="text-xl font-bold mb-4">Login Required</h2>
+            <p className="text-muted-foreground">You must be logged in to view and edit your profile.</p>
           </Card>
         </div>
       </AppLayout>
@@ -130,13 +142,12 @@ export default function ProfilePage() {
       <div className="flex-1 p-4 md:p-8 overflow-y-auto bg-muted/30">
         <div className="max-w-2xl mx-auto space-y-8">
           <header className="flex flex-col gap-2">
-            <h1 className="text-3xl font-bold">Impostazioni Utente</h1>
-            <p className="text-muted-foreground">Personalizza la tua identità nel Nexus.</p>
+            <h1 className="text-3xl font-bold">User Settings</h1>
+            <p className="text-muted-foreground">Customize your identity in the Nexus.</p>
           </header>
 
           <Card className="border-none shadow-sm overflow-hidden bg-card">
             <div className="relative">
-              {/* Banner Area */}
               <div 
                 className="h-40 md:h-48 bg-primary relative overflow-hidden group/banner cursor-pointer"
                 onClick={() => isEditing && bannerInputRef.current?.click()}
@@ -151,7 +162,7 @@ export default function ProfilePage() {
                     <div className="bg-background/80 backdrop-blur-sm p-3 rounded-full shadow-lg mb-2">
                       <ImageIcon className="w-6 h-6 text-primary" />
                     </div>
-                    <span className="text-white text-xs font-bold uppercase tracking-wider bg-black/50 px-3 py-1 rounded-full">Carica Banner (Max 5MB)</span>
+                    <span className="text-white text-xs font-bold uppercase tracking-wider bg-black/50 px-3 py-1 rounded-full">Upload Banner (Max 5MB)</span>
                   </div>
                 )}
                 <input 
@@ -163,7 +174,6 @@ export default function ProfilePage() {
                 />
               </div>
 
-              {/* Avatar Area */}
               <div className="absolute -bottom-12 left-8 p-1.5 bg-card rounded-full shadow-lg">
                 <div 
                   className="relative group/avatar cursor-pointer"
@@ -176,7 +186,7 @@ export default function ProfilePage() {
                   {isEditing && (
                     <div className="absolute inset-0 bg-black/40 group-hover/avatar:bg-black/60 rounded-full flex flex-col items-center justify-center transition-all">
                       <Camera className="text-white w-6 h-6 mb-1" />
-                      <span className="text-white text-[8px] font-bold uppercase">Carica</span>
+                      <span className="text-white text-[8px] font-bold uppercase">Upload</span>
                     </div>
                   )}
                   <input 
@@ -194,17 +204,17 @@ export default function ProfilePage() {
               <div className="flex items-center justify-between border-b pb-4">
                 <div className="space-y-1">
                   <h3 className="text-xl font-bold flex items-center gap-2">
-                    {username || 'Utente Nexus'} 
+                    {username || 'Nexus User'} 
                     <span className="text-muted-foreground font-normal text-sm">#{user.uid.substring(0, 4)}</span>
                   </h3>
                   <div className="flex items-center gap-2 text-xs bg-muted px-2 py-1 rounded w-fit">
                     <ShieldCheck className="w-3 h-3 text-primary" />
-                    Membro Pro Nexus
+                    Pro Nexus Member
                   </div>
                 </div>
                 {!isEditing && (
                   <Button variant="outline" size="sm" onClick={() => setIsEditing(true)}>
-                    Modifica Profilo Utente
+                    Edit Profile
                   </Button>
                 )}
               </div>
@@ -213,7 +223,7 @@ export default function ProfilePage() {
                 <div className="grid gap-6">
                   <div className="grid gap-4 md:grid-cols-2">
                     <div className="space-y-2">
-                      <Label htmlFor="username" className="text-xs uppercase font-bold text-muted-foreground">Nome Visualizzato</Label>
+                      <Label htmlFor="username" className="text-xs uppercase font-bold text-muted-foreground">Display Name</Label>
                       <div className="relative">
                         <UserIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
                         <Input 
@@ -221,45 +231,38 @@ export default function ProfilePage() {
                           value={username} 
                           onChange={(e) => setUsername(e.target.value)} 
                           className="pl-10"
-                          placeholder="Il tuo nome..."
+                          placeholder="Your name..."
                         />
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <Label className="text-xs uppercase font-bold text-muted-foreground">Galleria Foto Profilo</Label>
-                      <Button 
-                        type="button" 
-                        variant="secondary" 
-                        className="w-full gap-2 h-10"
-                        onClick={() => avatarInputRef.current?.click()}
-                      >
-                        <Upload className="w-4 h-4" />
-                        Scegli dalla Galleria
-                      </Button>
+                      <Label className="text-xs uppercase font-bold text-muted-foreground">Language</Label>
+                      <Select value={language} onValueChange={setLanguage}>
+                        <SelectTrigger className="w-full h-10 rounded-lg">
+                          <div className="flex items-center gap-2">
+                            <Languages className="w-4 h-4 text-muted-foreground" />
+                            <SelectValue placeholder="Select Language" />
+                          </div>
+                        </SelectTrigger>
+                        <SelectContent className="rounded-lg shadow-xl border-none">
+                          {LANGUAGES.map((lang) => (
+                            <SelectItem key={lang.value} value={lang.value} className="rounded-md">
+                              {lang.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <Label className="text-xs uppercase font-bold text-muted-foreground">Galleria Banner</Label>
-                    <Button 
-                      type="button" 
-                      variant="secondary" 
-                      className="w-full gap-2 h-10"
-                      onClick={() => bannerInputRef.current?.click()}
-                    >
-                      <ImageIcon className="w-4 h-4" />
-                      Scegli Banner o GIF (Max 5MB)
-                    </Button>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="status" className="text-xs uppercase font-bold text-muted-foreground">Su di me</Label>
+                    <Label className="text-xs uppercase font-bold text-muted-foreground">About Me</Label>
                     <Textarea 
                       id="status" 
                       value={statusMessage} 
                       onChange={(e) => setStatusMessage(e.target.value)} 
-                      placeholder="Racconta qualcosa di te..."
+                      placeholder="Tell us something about yourself..."
                       className="resize-none h-24"
                     />
                   </div>
@@ -267,9 +270,15 @@ export default function ProfilePage() {
               ) : (
                 <div className="space-y-4">
                   <div className="space-y-1">
-                    <p className="text-xs uppercase font-bold text-muted-foreground">Su di me</p>
+                    <p className="text-xs uppercase font-bold text-muted-foreground">About Me</p>
                     <p className="text-sm whitespace-pre-wrap leading-relaxed">
-                      {statusMessage || 'Nessuna informazione fornita.'}
+                      {statusMessage || 'No bio provided.'}
+                    </p>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-xs uppercase font-bold text-muted-foreground">Language</p>
+                    <p className="text-sm">
+                      {LANGUAGES.find(l => l.value === language)?.label || 'English'}
                     </p>
                   </div>
                 </div>
@@ -279,14 +288,14 @@ export default function ProfilePage() {
             <CardFooter className="bg-muted/50 rounded-b-lg border-t px-8 py-4 flex justify-between items-center">
               <p className="text-xs text-muted-foreground flex items-center gap-2">
                 <Palette className="w-4 h-4" />
-                {isEditing ? 'Stai caricando contenuti multimediali.' : 'Personalizza il tuo tema e altro.'}
+                {isEditing ? 'You are uploading media content.' : 'Personalize your theme and more.'}
               </p>
               {isEditing && (
                 <div className="flex gap-3">
-                  <Button variant="ghost" size="sm" onClick={() => setIsEditing(false)} disabled={isSaving}>Annulla</Button>
+                  <Button variant="ghost" size="sm" onClick={() => setIsEditing(false)} disabled={isSaving}>Cancel</Button>
                   <Button size="sm" onClick={handleSave} disabled={isSaving}>
                     {isSaving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-                    Salva Modifiche
+                    Save Changes
                   </Button>
                 </div>
               )}
@@ -299,8 +308,8 @@ export default function ProfilePage() {
               <CardDescription>Actions here cannot be undone. Please be careful.</CardDescription>
             </CardHeader>
             <CardFooter className="bg-destructive/10 pt-4 flex gap-4">
-              <Button variant="destructive" size="sm">Elimina Account</Button>
-              <Button variant="outline" size="sm">Disabilita Account</Button>
+              <Button variant="destructive" size="sm">Delete Account</Button>
+              <Button variant="outline" size="sm">Disable Account</Button>
             </CardFooter>
           </Card>
         </div>
