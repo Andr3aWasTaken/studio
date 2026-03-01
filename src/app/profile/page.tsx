@@ -51,11 +51,13 @@ export default function ProfilePage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 1024 * 1024) { // Limite di 1MB per Firestore base64
+    // Aumentato il limite a 20MB come richiesto (Firestore ha comunque un limite di 1MB per documento)
+    const MAX_SIZE = 20 * 1024 * 1024; 
+    if (file.size > MAX_SIZE) {
       toast({
         variant: "destructive",
         title: "File troppo grande",
-        description: "L'immagine deve essere inferiore a 1MB per il caricamento diretto."
+        description: "L'immagine deve essere inferiore a 20MB."
       });
       return;
     }
@@ -96,12 +98,19 @@ export default function ProfilePage() {
         description: "Le tue modifiche sono state salvate con successo."
       });
       setIsEditing(false);
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
+      let errorMessage = "Impossibile salvare le modifiche.";
+      
+      // Gestione specifica per il limite di dimensione di Firestore (1MB)
+      if (error.code === 'invalid-argument' || error.message?.toLowerCase().includes('too large')) {
+        errorMessage = "L'immagine è troppo pesante per il database (limite Firestore: 1MB). Prova con un file più piccolo o ottimizzato.";
+      }
+
       toast({
         variant: "destructive",
-        title: "Errore",
-        description: "Impossibile salvare le modifiche."
+        title: "Errore di Salvataggio",
+        description: errorMessage
       });
     } finally {
       setIsSaving(false);
@@ -157,7 +166,7 @@ export default function ProfilePage() {
                     <div className="bg-background/80 backdrop-blur-sm p-3 rounded-full shadow-lg mb-2">
                       <ImageIcon className="w-6 h-6 text-primary" />
                     </div>
-                    <span className="text-white text-xs font-bold uppercase tracking-wider bg-black/50 px-3 py-1 rounded-full">Carica Banner (GIF OK)</span>
+                    <span className="text-white text-xs font-bold uppercase tracking-wider bg-black/50 px-3 py-1 rounded-full">Carica Banner (GIF OK, Max 20MB)</span>
                   </div>
                 )}
                 <input 
@@ -255,7 +264,7 @@ export default function ProfilePage() {
                       onClick={() => bannerInputRef.current?.click()}
                     >
                       <ImageIcon className="w-4 h-4" />
-                      Scegli Banner o GIF
+                      Scegli Banner o GIF (Max 20MB)
                     </Button>
                   </div>
 
@@ -285,7 +294,7 @@ export default function ProfilePage() {
             <CardFooter className="bg-muted/50 rounded-b-lg border-t px-8 py-4 flex justify-between items-center">
               <p className="text-xs text-muted-foreground flex items-center gap-2">
                 <Palette className="w-4 h-4" />
-                {isEditing ? 'Stai caricando contenuti multimediali.' : 'Personalizza il tuo tema e altro.'}
+                {isEditing ? 'Stai caricando contenuti multimediali di grandi dimensioni.' : 'Personalizza il tuo tema e altro.'}
               </p>
               {isEditing && (
                 <div className="flex gap-3">
@@ -301,8 +310,8 @@ export default function ProfilePage() {
 
           <Card className="border-none shadow-sm bg-destructive/5 border-destructive/20 overflow-hidden">
             <CardHeader>
-              <CardTitle className="text-destructive">Zona Pericolosa</CardTitle>
-              <CardDescription>Queste azioni sono irreversibili. Fai attenzione.</CardDescription>
+              <CardTitle className="text-destructive">Danger Zone</CardTitle>
+              <CardDescription>Actions here cannot be undone. Please be careful.</CardDescription>
             </CardHeader>
             <CardFooter className="bg-destructive/10 pt-4 flex gap-4">
               <Button variant="destructive" size="sm">Elimina Account</Button>
