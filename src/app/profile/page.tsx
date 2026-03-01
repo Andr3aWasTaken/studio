@@ -1,7 +1,7 @@
 
 "use client"
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc, setDoc } from 'firebase/firestore';
@@ -11,12 +11,15 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Camera, ShieldCheck, User as UserIcon, Palette, Loader2, Image as ImageIcon } from 'lucide-react';
+import { Camera, ShieldCheck, User as UserIcon, Palette, Loader2, Image as ImageIcon, Upload } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
 export default function ProfilePage() {
   const { user, isUserLoading } = useUser();
   const db = useFirestore();
+
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const bannerInputRef = useRef<HTMLInputElement>(null);
 
   const userDocRef = useMemoFirebase(() => {
     if (!db || !user?.uid) return null;
@@ -43,6 +46,35 @@ export default function ProfilePage() {
       setAvatarUrl(user.photoURL || `https://picsum.photos/seed/${user.uid}/200/200`);
     }
   }, [profileData, user]);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, type: 'avatar' | 'banner') => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 1024 * 1024) { // Limite di 1MB per Firestore base64
+      toast({
+        variant: "destructive",
+        title: "File troppo grande",
+        description: "L'immagine deve essere inferiore a 1MB per il caricamento diretto."
+      });
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64String = reader.result as string;
+      if (type === 'avatar') {
+        setAvatarUrl(base64String);
+      } else {
+        setBannerUrl(base64String);
+      }
+      toast({
+        title: "Immagine caricata",
+        description: `Nuova ${type === 'avatar' ? 'foto profilo' : 'immagine banner'} pronta per essere salvata.`
+      });
+    };
+    reader.readAsDataURL(file);
+  };
 
   const handleSave = async () => {
     if (!user || !db) return;
@@ -108,36 +140,58 @@ export default function ProfilePage() {
             <p className="text-muted-foreground">Personalizza la tua identità nel Nexus.</p>
           </header>
 
-          <Card className="border-none shadow-sm overflow-hidden">
+          <Card className="border-none shadow-sm overflow-hidden bg-card">
             <div className="relative">
               {/* Banner Area */}
-              <div className="h-40 md:h-48 bg-primary relative overflow-hidden">
+              <div 
+                className="h-40 md:h-48 bg-primary relative overflow-hidden group/banner cursor-pointer"
+                onClick={() => isEditing && bannerInputRef.current?.click()}
+              >
                 {bannerUrl ? (
                   <img src={bannerUrl} alt="Banner" className="w-full h-full object-cover" />
                 ) : (
                   <div className="w-full h-full bg-gradient-to-r from-primary to-accent opacity-50" />
                 )}
                 {isEditing && (
-                  <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
-                    <div className="bg-background/80 backdrop-blur-sm p-3 rounded-full shadow-lg">
+                  <div className="absolute inset-0 bg-black/20 group-hover/banner:bg-black/40 flex flex-col items-center justify-center transition-all">
+                    <div className="bg-background/80 backdrop-blur-sm p-3 rounded-full shadow-lg mb-2">
                       <ImageIcon className="w-6 h-6 text-primary" />
                     </div>
+                    <span className="text-white text-xs font-bold uppercase tracking-wider bg-black/50 px-3 py-1 rounded-full">Carica Banner (GIF OK)</span>
                   </div>
                 )}
+                <input 
+                  type="file" 
+                  className="hidden" 
+                  ref={bannerInputRef} 
+                  accept="image/*" 
+                  onChange={(e) => handleFileChange(e, 'banner')}
+                />
               </div>
 
               {/* Avatar Area */}
               <div className="absolute -bottom-12 left-8 p-1.5 bg-card rounded-full shadow-lg">
-                <div className="relative group">
+                <div 
+                  className="relative group/avatar cursor-pointer"
+                  onClick={() => isEditing && avatarInputRef.current?.click()}
+                >
                   <Avatar className="w-24 h-24 border-4 border-card">
                     <AvatarImage src={avatarUrl} />
                     <AvatarFallback>{username ? username[0] : '?'}</AvatarFallback>
                   </Avatar>
                   {isEditing && (
-                    <div className="absolute inset-0 bg-black/40 rounded-full flex items-center justify-center transition-opacity">
-                      <Camera className="text-white w-6 h-6" />
+                    <div className="absolute inset-0 bg-black/40 group-hover/avatar:bg-black/60 rounded-full flex flex-col items-center justify-center transition-all">
+                      <Camera className="text-white w-6 h-6 mb-1" />
+                      <span className="text-white text-[8px] font-bold uppercase">Carica</span>
                     </div>
                   )}
+                  <input 
+                    type="file" 
+                    className="hidden" 
+                    ref={avatarInputRef} 
+                    accept="image/*" 
+                    onChange={(e) => handleFileChange(e, 'avatar')}
+                  />
                 </div>
               </div>
             </div>
@@ -179,32 +233,30 @@ export default function ProfilePage() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="avatar" className="text-xs uppercase font-bold text-muted-foreground">URL Avatar (Immagine o GIF)</Label>
-                      <div className="relative">
-                        <Camera className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                        <Input 
-                          id="avatar" 
-                          value={avatarUrl} 
-                          onChange={(e) => setAvatarUrl(e.target.value)} 
-                          className="pl-10"
-                          placeholder="https://..."
-                        />
-                      </div>
+                      <Label className="text-xs uppercase font-bold text-muted-foreground">Galleria Foto Profilo</Label>
+                      <Button 
+                        type="button" 
+                        variant="secondary" 
+                        className="w-full gap-2 h-10"
+                        onClick={() => avatarInputRef.current?.click()}
+                      >
+                        <Upload className="w-4 h-4" />
+                        Scegli dalla Galleria
+                      </Button>
                     </div>
                   </div>
 
                   <div className="space-y-2">
-                    <Label htmlFor="banner" className="text-xs uppercase font-bold text-muted-foreground">URL Banner (Immagine o GIF)</Label>
-                    <div className="relative">
-                      <ImageIcon className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-4 h-4" />
-                      <Input 
-                        id="banner" 
-                        value={bannerUrl} 
-                        onChange={(e) => setBannerUrl(e.target.value)} 
-                        className="pl-10"
-                        placeholder="https://..."
-                      />
-                    </div>
+                    <Label className="text-xs uppercase font-bold text-muted-foreground">Galleria Banner</Label>
+                    <Button 
+                      type="button" 
+                      variant="secondary" 
+                      className="w-full gap-2 h-10"
+                      onClick={() => bannerInputRef.current?.click()}
+                    >
+                      <ImageIcon className="w-4 h-4" />
+                      Scegli Banner o GIF
+                    </Button>
                   </div>
 
                   <div className="space-y-2">
@@ -233,7 +285,7 @@ export default function ProfilePage() {
             <CardFooter className="bg-muted/50 rounded-b-lg border-t px-8 py-4 flex justify-between items-center">
               <p className="text-xs text-muted-foreground flex items-center gap-2">
                 <Palette className="w-4 h-4" />
-                {isEditing ? 'Stai personalizzando il tuo spazio.' : 'Personalizza il tuo tema e altro.'}
+                {isEditing ? 'Stai caricando contenuti multimediali.' : 'Personalizza il tuo tema e altro.'}
               </p>
               {isEditing && (
                 <div className="flex gap-3">
