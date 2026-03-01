@@ -13,7 +13,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { CreatePostDialog } from '@/components/feed/CreatePostDialog';
 
 export function ServerSidebar() {
   const pathname = usePathname();
@@ -33,7 +32,7 @@ export function ServerSidebar() {
               <MessageSquare className="text-sidebar-foreground group-hover:text-white" />
             </Link>
           </TooltipTrigger>
-          <TooltipContent side="right">Direct Messages</TooltipContent>
+          <TooltipContent side="right">Messaggi Diretti</TooltipContent>
         </Tooltip>
 
         <Tooltip>
@@ -48,22 +47,24 @@ export function ServerSidebar() {
               <Rss className="text-sidebar-foreground group-hover:text-white" />
             </Link>
           </TooltipTrigger>
-          <TooltipContent side="right">Global Feed</TooltipContent>
+          <TooltipContent side="right">Feed Globale</TooltipContent>
         </Tooltip>
 
         <div className="w-8 h-[2px] bg-sidebar-border rounded-full" />
 
         <Tooltip>
           <TooltipTrigger asChild>
-            <div className="w-12 h-12">
-              <CreatePostDialog trigger={
-                <button className="w-12 h-12 rounded-[24px] flex items-center justify-center transition-all duration-200 group bg-sidebar-accent hover:rounded-[16px] hover:bg-primary text-sidebar-foreground hover:text-white">
-                  <PlusCircle className="w-6 h-6" />
-                </button>
-              } />
-            </div>
+            <Link 
+              href="/feed/new"
+              className={cn(
+                "w-12 h-12 rounded-[24px] flex items-center justify-center transition-all duration-200 group bg-primary/20 hover:rounded-[16px] hover:bg-primary text-primary hover:text-white",
+                pathname === '/feed/new' && "rounded-[16px] bg-primary text-white"
+              )}
+            >
+              <PlusCircle className="w-6 h-6" />
+            </Link>
           </TooltipTrigger>
-          <TooltipContent side="right">Create Post</TooltipContent>
+          <TooltipContent side="right">Crea Post</TooltipContent>
         </Tooltip>
 
         <div className="w-8 h-[2px] bg-sidebar-border rounded-full" />
@@ -105,7 +106,7 @@ export function ServerSidebar() {
               <Plus className="text-green-600 group-hover:text-white" />
             </button>
           </TooltipTrigger>
-          <TooltipContent side="right">Add a Server</TooltipContent>
+          <TooltipContent side="right">Aggiungi Server</TooltipContent>
         </Tooltip>
 
         <Tooltip>
@@ -120,7 +121,7 @@ export function ServerSidebar() {
               <Compass className="text-sidebar-foreground group-hover:text-white" />
             </Link>
           </TooltipTrigger>
-          <TooltipContent side="right">Discover Servers</TooltipContent>
+          <TooltipContent side="right">Scopri Server</TooltipContent>
         </Tooltip>
       </TooltipProvider>
     </div>
