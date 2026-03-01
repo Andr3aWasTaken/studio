@@ -4,7 +4,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Plus, Compass, MessageSquare } from 'lucide-react';
+import { Plus, Compass, MessageSquare, Rss } from 'lucide-react';
 import { MOCK_SERVERS } from '@/lib/mock-data';
 import { cn } from '@/lib/utils';
 import {
@@ -33,6 +33,21 @@ export function ServerSidebar() {
             </Link>
           </TooltipTrigger>
           <TooltipContent side="right">Direct Messages</TooltipContent>
+        </Tooltip>
+
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Link 
+              href="/feed"
+              className={cn(
+                "w-12 h-12 rounded-[24px] flex items-center justify-center transition-all duration-200 group bg-sidebar-accent hover:rounded-[16px] hover:bg-orange-500",
+                pathname === '/feed' && "rounded-[16px] bg-orange-500"
+              )}
+            >
+              <Rss className="text-sidebar-foreground group-hover:text-white" />
+            </Link>
+          </TooltipTrigger>
+          <TooltipContent side="right">Global Feed</TooltipContent>
         </Tooltip>
 
         <div className="w-8 h-[2px] bg-sidebar-border rounded-full" />
