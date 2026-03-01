@@ -18,10 +18,10 @@ interface MessageListProps {
 }
 
 export function MessageList({ messages }: MessageListProps) {
-  const [isMounted, setIsMounted] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setIsMounted(true);
+    setMounted(true);
   }, []);
 
   return (
@@ -46,7 +46,7 @@ export function MessageList({ messages }: MessageListProps) {
                 {message.user.username}
               </span>
               <span className="text-[11px] text-muted-foreground">
-                {isMounted ? format(message.timestamp, 'HH:mm') : null}
+                {mounted ? format(new Date(message.timestamp), 'HH:mm') : '--:--'}
               </span>
             </div>
             <p className="text-sm text-foreground/90 whitespace-pre-wrap leading-relaxed">
