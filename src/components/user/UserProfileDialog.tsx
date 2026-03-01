@@ -8,8 +8,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useDoc, useFirestore, useUser, useMemoFirebase } from '@/firebase';
-import { doc, collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { MessageCircle, UserPlus, ShieldCheck, Mail, Calendar, Loader2 } from 'lucide-react';
+import { doc, collection, addDoc } from 'firebase/firestore';
+import { MessageCircle, UserPlus, ShieldCheck, Calendar, Loader2 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { it } from 'date-fns/locale';
@@ -71,6 +71,11 @@ export function UserProfileDialog({ userId, trigger }: UserProfileDialogProps) {
         {trigger}
       </DialogTrigger>
       <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden border-none shadow-2xl bg-card">
+        {/* Titolo accessibile ma nascosto visivamente per non rompere il design dell'anteprima */}
+        <DialogHeader className="sr-only">
+          <DialogTitle>Profilo di {profile?.username || 'Utente'}</DialogTitle>
+        </DialogHeader>
+
         {isLoading ? (
           <div className="h-64 flex items-center justify-center bg-muted/20">
             <Loader2 className="w-8 h-8 animate-spin text-primary" />
