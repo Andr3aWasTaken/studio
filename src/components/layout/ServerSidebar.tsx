@@ -40,8 +40,8 @@ export function ServerSidebar() {
             <Link 
               href="/feed"
               className={cn(
-                "w-12 h-12 rounded-[24px] flex items-center justify-center transition-all duration-200 group bg-sidebar-accent hover:rounded-[16px] hover:bg-orange-500",
-                pathname === '/feed' && "rounded-[16px] bg-orange-500"
+                "w-12 h-12 rounded-[24px] flex items-center justify-center transition-all duration-200 group bg-sidebar-accent hover:rounded-[16px] hover:bg-primary",
+                pathname === '/feed' && "rounded-[16px] bg-primary"
               )}
             >
               <Rss className="text-sidebar-foreground group-hover:text-white" />
