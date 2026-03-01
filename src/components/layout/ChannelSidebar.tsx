@@ -3,12 +3,20 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { usePathname, useParams } from 'next/navigation';
-import { Hash, Settings, UserCircle, MessageCircle } from 'lucide-react';
+import { usePathname, useParams, useRouter } from 'next/navigation';
+import { Hash, Settings, UserCircle, MessageCircle, LogOut } from 'lucide-react';
 import { MOCK_SERVERS, MOCK_USERS, CURRENT_USER, Server } from '@/lib/mock-data';
 import { cn } from '@/lib/utils';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useUser, useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface ChannelSidebarProps {
   server?: Server;
@@ -17,8 +25,14 @@ interface ChannelSidebarProps {
 export function ChannelSidebar({ server }: ChannelSidebarProps) {
   const pathname = usePathname();
   const { channelId, userId } = useParams();
+  const { user } = useUser();
+  const auth = useAuth();
+  const router = useRouter();
 
-  const isDMs = pathname === '/' || pathname.startsWith('/dms');
+  const handleLogout = async () => {
+    await signOut(auth);
+    router.push('/login');
+  };
 
   return (
     <div className="w-60 bg-muted flex flex-col shrink-0 border-r border-border/50">
@@ -91,18 +105,33 @@ export function ChannelSidebar({ server }: ChannelSidebarProps) {
       <div className="p-2 bg-black/5 flex items-center gap-2 border-t border-border/50">
         <div className="relative">
           <Avatar className="w-8 h-8">
-            <AvatarImage src={CURRENT_USER.avatar} />
-            <AvatarFallback>ME</AvatarFallback>
+            <AvatarImage src={user?.photoURL || CURRENT_USER.avatar} />
+            <AvatarFallback>{user?.displayName ? user.displayName[0] : 'U'}</AvatarFallback>
           </Avatar>
           <div className="absolute bottom-0 right-0 w-3 h-3 border-2 border-muted rounded-full bg-green-500" />
         </div>
         <div className="flex flex-col min-w-0 flex-1">
-          <span className="text-xs font-bold truncate">{CURRENT_USER.username}</span>
-          <span className="text-[10px] text-muted-foreground truncate">#0001</span>
+          <span className="text-xs font-bold truncate">{user?.displayName || "Utente Nexus"}</span>
+          <span className="text-[10px] text-muted-foreground truncate italic">Online</span>
         </div>
-        <Link href="/profile" className="p-1.5 hover:bg-muted rounded-md transition-colors text-muted-foreground hover:text-foreground">
-          <Settings className="w-4 h-4" />
-        </Link>
+        <div className="flex items-center gap-1">
+          <Link href="/profile" className="p-1.5 hover:bg-muted rounded-md transition-colors text-muted-foreground hover:text-foreground">
+            <Settings className="w-4 h-4" />
+          </Link>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button 
+                  onClick={handleLogout}
+                  className="p-1.5 hover:bg-destructive/10 rounded-md transition-colors text-muted-foreground hover:text-destructive"
+                >
+                  <LogOut className="w-4 h-4" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>Logout</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        </div>
       </div>
     </div>
   );

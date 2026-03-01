@@ -2,14 +2,24 @@
 "use client"
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { MessageList, Message } from '@/components/chat/MessageList';
 import { MessageInput } from '@/components/chat/MessageInput';
 import { CURRENT_USER } from '@/lib/mock-data';
-import { UserCircle } from 'lucide-react';
+import { useUser } from '@/firebase';
+import { UserCircle, Loader2 } from 'lucide-react';
 
 export default function Home() {
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
   const [messages, setMessages] = useState<Message[]>([]);
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
 
   useEffect(() => {
     // Initialize welcome message only on client to avoid hydration mismatch
@@ -32,6 +42,14 @@ export default function Home() {
     };
     setMessages(prev => [...prev, newMessage]);
   };
+
+  if (isUserLoading || !user) {
+    return (
+      <div className="h-screen w-screen flex items-center justify-center">
+        <Loader2 className="w-10 h-10 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <AppLayout>
