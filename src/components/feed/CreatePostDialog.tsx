@@ -9,12 +9,16 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Image as ImageIcon, Music, Film, Type, Loader2, AlertTriangle } from 'lucide-react';
+import { Plus, ImageIcon, Music, Film, Type, Loader2, AlertTriangle } from 'lucide-react';
 import { useUser, useFirestore } from '@/firebase';
 import { collection, doc, setDoc } from 'firebase/firestore';
 import { toast } from '@/hooks/use-toast';
 
-export function CreatePostDialog() {
+interface CreatePostDialogProps {
+  trigger?: React.ReactNode;
+}
+
+export function CreatePostDialog({ trigger }: CreatePostDialogProps) {
   const { user } = useUser();
   const db = useFirestore();
   const [open, setOpen] = useState(false);
@@ -67,10 +71,12 @@ export function CreatePostDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="rounded-full gap-2 bg-primary hover:bg-primary/90 shadow-lg">
-          <Plus className="w-4 h-4" />
-          <span className="hidden sm:inline">Nuovo Post</span>
-        </Button>
+        {trigger || (
+          <Button className="rounded-full gap-2 bg-primary hover:bg-primary/90 shadow-lg">
+            <Plus className="w-4 h-4" />
+            <span className="hidden sm:inline">Nuovo Post</span>
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>

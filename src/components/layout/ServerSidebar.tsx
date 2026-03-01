@@ -4,7 +4,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Plus, Compass, MessageSquare, Rss } from 'lucide-react';
+import { Plus, Compass, MessageSquare, Rss, PlusCircle } from 'lucide-react';
 import { MOCK_SERVERS } from '@/lib/mock-data';
 import { cn } from '@/lib/utils';
 import {
@@ -13,6 +13,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { CreatePostDialog } from '@/components/feed/CreatePostDialog';
 
 export function ServerSidebar() {
   const pathname = usePathname();
@@ -48,6 +49,21 @@ export function ServerSidebar() {
             </Link>
           </TooltipTrigger>
           <TooltipContent side="right">Global Feed</TooltipContent>
+        </Tooltip>
+
+        <div className="w-8 h-[2px] bg-sidebar-border rounded-full" />
+
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <div className="w-12 h-12">
+              <CreatePostDialog trigger={
+                <button className="w-12 h-12 rounded-[24px] flex items-center justify-center transition-all duration-200 group bg-sidebar-accent hover:rounded-[16px] hover:bg-primary text-sidebar-foreground hover:text-white">
+                  <PlusCircle className="w-6 h-6" />
+                </button>
+              } />
+            </div>
+          </TooltipTrigger>
+          <TooltipContent side="right">Create Post</TooltipContent>
         </Tooltip>
 
         <div className="w-8 h-[2px] bg-sidebar-border rounded-full" />
