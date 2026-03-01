@@ -4,8 +4,8 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { Hash, Settings, LogOut, Plus, Volume2, Moon, Sun } from 'lucide-react';
-import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
+import { Hash, Settings, LogOut, Plus, Volume2, Moon, Sun, ShieldCheck, User as UserIcon } from 'lucide-react';
+import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase, useDoc } from '@/firebase';
 import { collection, query, orderBy, doc, setDoc } from 'firebase/firestore';
 import { signOut } from 'firebase/auth';
 import { cn } from '@/lib/utils';
@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { toast } from '@/hooks/use-toast';
 import {
   Tooltip,
@@ -66,6 +67,13 @@ export function ChannelSidebar() {
     return query(collection(db, 'servers', serverId as string, 'channels'), orderBy('createdAt', 'asc'));
   }, [db, serverId]);
   const { data: channels } = useCollection(channelsQuery);
+
+  // Fetch Current User Profile for Preview
+  const userDocRef = useMemoFirebase(() => {
+    if (!db || !user?.uid) return null;
+    return doc(db, 'users', user.uid);
+  }, [db, user?.uid]);
+  const { data: profileData } = useDoc(userDocRef);
 
   const isOwner = currentServer?.ownerId === user?.uid;
 
@@ -142,21 +150,68 @@ export function ChannelSidebar() {
       </ScrollArea>
 
       <div className="p-2 bg-black/5 dark:bg-white/5 flex items-center gap-2 border-t border-border/50">
-        <div className="relative">
-          <Avatar className="w-8 h-8">
-            <AvatarImage src={user?.photoURL || ''} />
-            <AvatarFallback>{user?.displayName ? user.displayName[0] : 'U'}</AvatarFallback>
-          </Avatar>
-          <div className="absolute bottom-0 right-0 w-3 h-3 border-2 border-muted rounded-full bg-green-500" />
-        </div>
-        <div className="flex flex-col min-w-0 flex-1">
-          <span className="text-xs font-bold truncate">{user?.displayName || "Utente Nexus"}</span>
-          <span className="text-[10px] text-muted-foreground truncate italic">Online</span>
-        </div>
+        <Popover>
+          <PopoverTrigger asChild>
+            <div className="flex items-center gap-2 flex-1 cursor-pointer hover:bg-muted-foreground/10 p-1 rounded-md transition-colors min-w-0">
+              <div className="relative shrink-0">
+                <Avatar className="w-8 h-8">
+                  <AvatarImage src={profileData?.profilePictureUrl || user?.photoURL || ''} />
+                  <AvatarFallback>{profileData?.username ? profileData.username[0] : user?.displayName ? user.displayName[0] : 'U'}</AvatarFallback>
+                </Avatar>
+                <div className="absolute bottom-0 right-0 w-3 h-3 border-2 border-muted rounded-full bg-green-500" />
+              </div>
+              <div className="flex flex-col min-w-0 flex-1">
+                <span className="text-xs font-bold truncate">{profileData?.username || user?.displayName || "Utente Nexus"}</span>
+                <span className="text-[10px] text-muted-foreground truncate italic">Online</span>
+              </div>
+            </div>
+          </PopoverTrigger>
+          <PopoverContent side="top" align="start" className="w-72 p-0 overflow-hidden border-none shadow-2xl bg-card">
+            {/* User Profile Preview Card */}
+            <div className="relative">
+              <div className="h-20 bg-primary w-full overflow-hidden">
+                {profileData?.bannerUrl && (
+                  <img src={profileData.bannerUrl} alt="Banner" className="w-full h-full object-cover" />
+                )}
+              </div>
+              <div className="absolute top-12 left-4 p-1 bg-card rounded-full">
+                <Avatar className="w-16 h-16 border-2 border-card">
+                  <AvatarImage src={profileData?.profilePictureUrl || user?.photoURL || ''} />
+                  <AvatarFallback>{profileData?.username ? profileData.username[0] : 'U'}</AvatarFallback>
+                </Avatar>
+              </div>
+            </div>
+            <div className="pt-10 px-4 pb-4 space-y-3">
+              <div className="space-y-1">
+                <h4 className="font-bold text-lg flex items-center gap-2">
+                  {profileData?.username || user?.displayName || "Utente Nexus"}
+                  <span className="text-muted-foreground font-normal text-xs">#{user?.uid.substring(0, 4)}</span>
+                </h4>
+                <div className="flex items-center gap-2 text-[10px] bg-muted px-2 py-0.5 rounded w-fit uppercase font-bold text-primary">
+                  <ShieldCheck className="w-3 h-3" />
+                  Membro Nexus
+                </div>
+              </div>
+              <div className="h-px bg-border/50" />
+              <div className="space-y-1">
+                <p className="text-[10px] font-bold text-muted-foreground uppercase">Su di me</p>
+                <p className="text-xs text-foreground/80 line-clamp-3 leading-relaxed">
+                  {profileData?.statusMessage || "Nessuna biografia impostata."}
+                </p>
+              </div>
+              <div className="pt-2 flex flex-col gap-2">
+                <Button asChild size="sm" variant="secondary" className="w-full h-8 text-xs font-bold">
+                  <Link href="/profile">
+                    <Settings className="w-3 h-3 mr-2" />
+                    Impostazioni Profilo
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          </PopoverContent>
+        </Popover>
+
         <div className="flex items-center gap-1">
-          <Link href="/profile" className="p-1.5 hover:bg-muted rounded-md transition-colors text-muted-foreground hover:text-foreground">
-            <Settings className="w-4 h-4" />
-          </Link>
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
