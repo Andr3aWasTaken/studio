@@ -14,11 +14,12 @@ import { toast } from '@/hooks/use-toast';
 interface MessageInputProps {
   onSendMessage: (content: string, media?: { url: string, type: 'image' | 'video' | 'file' }) => void;
   conversationHistory?: Message[];
+  showAi?: boolean;
 }
 
 const EMOJIS = ["😀", "😂", "🥰", "😎", "🤔", "🔥", "🚀", "✨", "❤️", "👍", "🙌", "🎉", "😢", "😡", "🙄", "💀"];
 
-export function MessageInput({ onSendMessage, conversationHistory }: MessageInputProps) {
+export function MessageInput({ onSendMessage, conversationHistory, showAi = true }: MessageInputProps) {
   const [content, setContent] = useState('');
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [isAiLoading, setIsAiLoading] = useState(false);
@@ -93,7 +94,7 @@ export function MessageInput({ onSendMessage, conversationHistory }: MessageInpu
 
   return (
     <div className="p-4 space-y-3 bg-background border-t">
-      {suggestions.length > 0 && (
+      {showAi && suggestions.length > 0 && (
         <div className="flex flex-wrap gap-2 animate-in fade-in slide-in-from-bottom-2 duration-300">
           {suggestions.map((s, i) => (
             <button
@@ -178,19 +179,21 @@ export function MessageInput({ onSendMessage, conversationHistory }: MessageInpu
             </PopoverContent>
           </Popover>
 
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            onClick={handleAiAssist}
-            disabled={isAiLoading}
-            className={cn(
-              "text-accent hover:text-accent hover:bg-accent/10 rounded-lg",
-              isAiLoading && "animate-pulse"
-            )}
-          >
-            {isAiLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
-          </Button>
+          {showAi && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={handleAiAssist}
+              disabled={isAiLoading}
+              className={cn(
+                "text-accent hover:text-accent hover:bg-accent/10 rounded-lg",
+                isAiLoading && "animate-pulse"
+              )}
+            >
+              {isAiLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
+            </Button>
+          )}
           
           <Button 
             type="submit" 

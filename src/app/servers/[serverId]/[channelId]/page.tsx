@@ -9,7 +9,7 @@ import { MessageList, Message } from '@/components/chat/MessageList';
 import { MessageInput } from '@/components/chat/MessageInput';
 import { useFirestore, useCollection, useUser, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, doc, limit } from 'firebase/firestore';
-import { Hash, Bell, Users, Search, HelpCircle, Volume2 } from 'lucide-react';
+import { Hash, Bell, Users, Search, Volume2 } from 'lucide-react';
 
 export default function ChannelPage() {
   const { serverId, channelId } = useParams();
@@ -34,12 +34,6 @@ export default function ChannelPage() {
   }, [db, serverId]);
   const { data: channels } = useCollection(channelsQuery);
   const currentChannel = channels?.find(c => c.id === channelId);
-
-  useEffect(() => {
-    if (serverId && servers && !currentServer) {
-        // Se il server non esiste o non è caricato e abbiamo dati, forse redirect?
-    }
-  }, [serverId, servers, currentServer]);
 
   const handleSendMessage = (content: string, media?: { url: string, type: 'image' | 'video' | 'file' }) => {
     if (!currentUser) return;
@@ -73,7 +67,6 @@ export default function ChannelPage() {
               <Bell className="w-5 h-5 hover:text-foreground cursor-pointer transition-colors" />
               <Search className="w-5 h-5 hover:text-foreground cursor-pointer transition-colors" />
               <Users className="w-5 h-5 hover:text-foreground cursor-pointer transition-colors lg:hidden" />
-              <HelpCircle className="w-5 h-5 hover:text-foreground cursor-pointer transition-colors" />
             </div>
           </div>
 
@@ -81,7 +74,7 @@ export default function ChannelPage() {
             <>
               <MessageList messages={messages} />
               <div className="bg-background">
-                <MessageInput onSendMessage={handleSendMessage} conversationHistory={messages} />
+                <MessageInput onSendMessage={handleSendMessage} conversationHistory={messages} showAi={false} />
               </div>
             </>
           ) : (
