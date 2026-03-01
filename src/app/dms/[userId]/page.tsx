@@ -28,18 +28,20 @@ export default function DMPage() {
       {
         id: 'dm-init',
         user: otherUser,
-        content: `Hey ${CURRENT_USER.username}! This is the start of our private conversation.`,
+        content: `Ehilà ${CURRENT_USER.username}! Questo è l'inizio della nostra conversazione privata.`,
         timestamp: new Date(Date.now() - 4000000)
       }
     ]);
   }, [userId, otherUser, router]);
 
-  const handleSendMessage = (content: string) => {
+  const handleSendMessage = (content: string, media?: { url: string, type: 'image' | 'video' | 'file' }) => {
     const newMessage: Message = {
       id: Date.now().toString(),
       user: CURRENT_USER,
       content,
-      timestamp: new Date()
+      timestamp: new Date(),
+      mediaUrl: media?.url,
+      mediaType: media?.type
     };
     setMessages(prev => [...prev, newMessage]);
   };

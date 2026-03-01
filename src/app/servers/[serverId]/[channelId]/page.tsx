@@ -38,11 +38,10 @@ export default function ChannelPage() {
   useEffect(() => {
     if (serverId && servers && !currentServer) {
         // Se il server non esiste o non è caricato e abbiamo dati, forse redirect?
-        // Per ora evitiamo redirect aggressivi per non rompere l'esperienza
     }
   }, [serverId, servers, currentServer]);
 
-  const handleSendMessage = (content: string) => {
+  const handleSendMessage = (content: string, media?: { url: string, type: 'image' | 'video' | 'file' }) => {
     if (!currentUser) return;
     const newMessage: Message = {
       id: Date.now().toString(),
@@ -53,7 +52,9 @@ export default function ChannelPage() {
         status: 'online'
       },
       content,
-      timestamp: new Date()
+      timestamp: new Date(),
+      mediaUrl: media?.url,
+      mediaType: media?.type
     };
     setMessages(prev => [...prev, newMessage]);
   };
@@ -88,7 +89,7 @@ export default function ChannelPage() {
               <div className="w-20 h-20 bg-muted rounded-3xl flex items-center justify-center">
                 <Hash className="w-10 h-10 opacity-20" />
               </div>
-              <div className="text-center">
+              <div className="text-center px-4">
                 <h2 className="text-xl font-bold text-foreground">Benvenuto in {currentServer?.name || "questo server"}!</h2>
                 <p>Seleziona un canale dalla barra a sinistra per iniziare a chattare.</p>
               </div>
@@ -96,7 +97,6 @@ export default function ChannelPage() {
           )}
         </div>
 
-        {/* UserSidebar per ora lo lasciamo vuoto o con mock se necessario */}
         <UserSidebar users={[]} />
       </div>
     </AppLayout>
