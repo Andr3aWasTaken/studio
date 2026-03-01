@@ -1,120 +1,38 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    /**
-     * NEXUSCHAT SECURITY RULES - PROTOTYPING MODE
-     * 
-     * Core Philosophy:
-     * This ruleset enforces a strict user-ownership model for profiles and content management, 
-     * while maintaining a public-read global feed. It prioritizes Authorization Independence by 
-     * requiring ownership fields (authorId, userId) on every document, avoiding expensive cross-document 
-     * lookups (get() calls) during security checks.
-     * 
-     * Data Structure:
-     * - /users/{userId}: Private user profiles, accessible only by the owner.
-     * - /feedPosts/{postId}: Publicly readable posts. Writes restricted to the author.
-     * - /feedPosts/{postId}/media/{mediaId}: Media items for posts, utilizing denormalized authorId.
-     * - /feedPosts/{postId}/comments/{commentId}: Public comments, owner-only updates.
-     * - /feedPosts/{postId}/reactions/{reactionId}: Public reactions, owner-only management.
-     * 
-     * Key Security Decisions:
-     * 1. Public Reading: Feed posts, media, comments, and reactions are public to encourage sharing.
-     * 2. Strict Owner Writes: No user can modify or delete content they did not create.
-     * 3. Relational Integrity: On creation, documents must include IDs that match the path parameters.
-     * 4. Denormalization for Performance: FeedMedia documents include the 'authorId' of the post 
-     *    author to allow instant authorization without querying the parent post.
-     * 5. NSFW Handling: Access control does not filter NSFW content; the 'isNsfw' flag is provided 
-     *    to the client to handle UI-side obfuscation as per requirements.
-     */
-
-    // --- GLOBAL HELPER FUNCTIONS ---
-
-    /** @description Checks if the user is authenticated with any provider. */
-    function isSignedIn() {
-      return request.auth != null;
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isServerOwner(serverId) { 
+      return isSignedIn() && get(/databases/$(database)/documents/servers/$(serverId)).data.ownerId == request.auth.uid; 
     }
 
-    /** @description Checks if the authenticated user's UID matches the provided ID. */
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
-    /** @description Checks if the document exists and the current user is the owner. */
-    function isExistingOwner(userId) {
-      return resource != null && isOwner(userId);
-    }
-
-    // --- COLLECTION RULES ---
-
-    /**
-     * @description Rules for User Profiles. Enforces private data access model.
-     * @path /users/{userId}
-     * @allow Authenticated user (get, list, create, update, delete) where userId == auth.uid.
-     * @deny Any user attempting to read or modify a profile that is not their own.
-     * @principle Restricts access to a user's own data tree and enforces self-creation.
-     */
     match /users/{userId} {
-      allow get, list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
+      allow get, list: if isSignedIn();
+      allow create, update: if isOwner(userId);
     }
 
-    /**
-     * @description Rules for the Global Feed Posts. Publicly readable, author-only writes.
-     * @path /feedPosts/{feedPostId}
-     * @allow Public (get, list). Authenticated author (create, update, delete).
-     * @deny Unauthenticated users (write). Users attempting to modify someone else's post.
-     * @principle Enforces document ownership for writes using internal 'authorId'.
-     */
-    match /feedPosts/{feedPostId} {
-      allow get, list: if true;
-      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid && request.resource.data.id == feedPostId;
-      allow update: if isExistingOwner(resource.data.authorId) && request.resource.data.authorId == resource.data.authorId;
-      allow delete: if isExistingOwner(resource.data.authorId);
+    match /servers/{serverId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update, delete: if isOwner(resource.data.ownerId);
 
-      /**
-       * @description Rules for Media attachments. Uses denormalized authorId for performance.
-       * @path /feedPosts/{feedPostId}/media/{feedMediaId}
-       * @allow Public (get, list). Post author (create, update, delete).
-       * @deny Non-authors attempting to add or modify media for a post.
-       * @principle Authorization Independence via Denormalization.
-       */
-      match /media/{feedMediaId} {
-        allow get, list: if true;
-        allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid && request.resource.data.postId == feedPostId;
-        allow update: if isExistingOwner(resource.data.authorId) && request.resource.data.postId == resource.data.postId;
-        allow delete: if isExistingOwner(resource.data.authorId);
+      match /channels/{channelId} {
+        allow read: if isSignedIn();
+        allow write: if isServerOwner(serverId);
       }
 
-      /**
-       * @description Rules for Post Comments. Publicly readable, commenter-only writes.
-       * @path /feedPosts/{feedPostId}/comments/{feedCommentId}
-       * @allow Public (get, list). Comment author (create, update, delete).
-       * @deny Users attempting to edit or delete comments they did not write.
-       * @principle Validates relational integrity between path and data.
-       */
-      match /comments/{feedCommentId} {
-        allow get, list: if true;
-        allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid && request.resource.data.postId == feedPostId;
-        allow update: if isExistingOwner(resource.data.authorId) && request.resource.data.postId == resource.data.postId;
-        allow delete: if isExistingOwner(resource.data.authorId);
+      match /roles/{roleId} {
+        allow read: if isSignedIn();
+        allow write: if isServerOwner(serverId);
       }
+    }
 
-      /**
-       * @description Rules for Post Reactions. Publicly readable, reactor-only writes.
-       * @path /feedPosts/{feedPostId}/reactions/{feedReactionId}
-       * @allow Public (get, list). Reaction owner (create, update, delete).
-       * @deny Users attempting to remove or change someone else's reaction.
-       * @principle Enforces strict ownership of user-generated interactions.
-       */
-      match /reactions/{feedReactionId} {
-        allow get, list: if true;
-        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid && request.resource.data.postId == feedPostId;
-        allow update: if isExistingOwner(resource.data.userId) && request.resource.data.postId == resource.data.postId;
-        allow delete: if isExistingOwner(resource.data.userId);
-      }
+    match /feedPosts/{postId} {
+      allow read: if true;
+      allow create: if isSignedIn();
+      allow update, delete: if isOwner(resource.data.authorId);
     }
   }
 }

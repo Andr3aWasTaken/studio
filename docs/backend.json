@@ -5,201 +5,63 @@
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserProfile",
       "type": "object",
-      "description": "Represents a user's profile within the NexusChat application, containing personal information and preferences. This entity is crucial for linking content and actions to specific users.",
+      "description": "Represents a user's profile.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the UserProfile entity."
-        },
-        "username": {
-          "type": "string",
-          "description": "The user's chosen display name."
-        },
-        "profilePictureUrl": {
-          "type": "string",
-          "description": "URL to the user's profile picture.",
-          "format": "uri"
-        },
-        "bannerUrl": {
-          "type": "string",
-          "description": "URL to the user's profile banner (supports images and GIFs).",
-          "format": "uri"
-        },
-        "statusMessage": {
-          "type": "string",
-          "description": "A short, customizable status message displayed on the user's profile."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the user profile was created.",
-          "format": "date-time"
-        }
+        "id": { "type": "string" },
+        "username": { "type": "string" },
+        "profilePictureUrl": { "type": "string", "format": "uri" },
+        "bannerUrl": { "type": "string", "format": "uri" },
+        "statusMessage": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "username",
-        "createdAt"
-      ]
+      "required": ["id", "username", "createdAt"]
     },
-    "FeedPost": {
+    "Server": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "FeedPost",
+      "title": "Server",
       "type": "object",
-      "description": "Represents a user-generated content post in the 'Feed' section of NexusChat. These posts can include text and media, potentially marked as NSFW.",
+      "description": "A user-created community space.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the FeedPost entity."
-        },
-        "authorId": {
-          "type": "string",
-          "description": "Reference to the UserProfile who created this post. (Relationship: UserProfile 1:N FeedPost)"
-        },
-        "content": {
-          "type": "string",
-          "description": "The main text content of the feed post."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the post was created.",
-          "format": "date-time"
-        },
-        "isNsfw": {
-          "type": "boolean",
-          "description": "Indicates if the post contains Not Safe For Work (NSFW) content, requiring obfuscation until user consent."
-        }
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "iconUrl": { "type": "string", "format": "uri" },
+        "ownerId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "authorId",
-        "content",
-        "createdAt",
-        "isNsfw"
-      ]
+      "required": ["id", "name", "ownerId", "createdAt"]
     },
-    "FeedMedia": {
+    "Channel": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "FeedMedia",
+      "title": "Channel",
       "type": "object",
-      "description": "Represents an image or video attachment to a FeedPost. This entity handles media URLs and specific NSFW flags for media items.",
+      "description": "A communication channel within a server.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the FeedMedia entity."
-        },
-        "postId": {
-          "type": "string",
-          "description": "Reference to the FeedPost this media item belongs to. (Relationship: FeedPost 1:N FeedMedia)"
-        },
-        "mediaType": {
-          "type": "string",
-          "description": "The type of media (e.g., 'image', 'video')."
-        },
-        "url": {
-          "type": "string",
-          "description": "The URL to the actual media file.",
-          "format": "uri"
-        },
-        "thumbnailUrl": {
-          "type": "string",
-          "description": "The URL to a thumbnail image for the media, particularly useful for displaying blurred NSFW content previews.",
-          "format": "uri"
-        },
-        "isNsfw": {
-          "type": "boolean",
-          "description": "Indicates if this specific media item is NSFW, allowing for fine-grained content control."
-        }
+        "id": { "type": "string" },
+        "serverId": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["text", "voice"] },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "postId",
-        "mediaType",
-        "url",
-        "isNsfw"
-      ]
+      "required": ["id", "serverId", "name", "type", "createdAt"]
     },
-    "FeedComment": {
+    "Role": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "FeedComment",
+      "title": "Role",
       "type": "object",
-      "description": "Represents a comment made by a user on a FeedPost, allowing for discussion and interaction within the feed.",
+      "description": "A user role within a server for permissions and identification.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the FeedComment entity."
-        },
-        "postId": {
-          "type": "string",
-          "description": "Reference to the FeedPost this comment is on. (Relationship: FeedPost 1:N FeedComment)"
-        },
-        "authorId": {
-          "type": "string",
-          "description": "Reference to the UserProfile who made this comment. (Relationship: UserProfile 1:N FeedComment)"
-        },
-        "content": {
-          "type": "string",
-          "description": "The text content of the comment."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the comment was created.",
-          "format": "date-time"
-        },
-        "parentCommentId": {
-          "type": "string",
-          "description": "Optional reference to a parent comment if this comment is a reply. (Relationship: FeedComment 1:N FeedComment)"
-        }
+        "id": { "type": "string" },
+        "serverId": { "type": "string" },
+        "name": { "type": "string" },
+        "color": { "type": "string" },
+        "permissions": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "type": "string", "format": "date-time" }
       },
-      "required": [
-        "id",
-        "postId",
-        "authorId",
-        "content",
-        "createdAt"
-      ]
-    },
-    "FeedReaction": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "FeedReaction",
-      "type": "object",
-      "description": "Represents a user's reaction (e.g., 'like', 'heart') to a FeedPost, enabling quick feedback and engagement.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the FeedReaction entity."
-        },
-        "postId": {
-          "type": "string",
-          "description": "Reference to the FeedPost the user reacted to. (Relationship: FeedPost 1:N FeedReaction)"
-        },
-        "userId": {
-          "type": "string",
-          "description": "Reference to the UserProfile who performed the reaction. (Relationship: UserProfile 1:N FeedReaction)"
-        },
-        "reactionType": {
-          "type": "string",
-          "description": "The type of reaction (e.g., 'like', 'heart', 'laugh')."
-        },
-        "createdAt": {
-          "type": "string",
-          "description": "Timestamp when the reaction was made.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "postId",
-        "userId",
-        "reactionType",
-        "createdAt"
-      ]
+      "required": ["id", "serverId", "name", "color", "createdAt"]
     }
   },
   "auth": {
-    "providers": [
-      "password",
-      "anonymous"
-    ]
+    "providers": ["password", "anonymous"]
   },
   "firestore": {
     "structure": [
@@ -207,95 +69,34 @@
         "path": "/users/{userId}",
         "definition": {
           "entityName": "UserProfile",
-          "schema": {
-            "$ref": "#/backend/entities/UserProfile"
-          },
-          "description": "Stores individual user profiles. Access is restricted to the authenticated user matching the `userId` in the path. This path adheres to the Private Data access model.",
-          "params": [
-            {
-              "name": "userId",
-              "description": "The unique ID of the user whose profile is being accessed. Corresponds to `request.auth.uid`."
-            }
-          ]
+          "schema": { "$ref": "#/backend/entities/UserProfile" },
+          "description": "Private user profiles."
         }
       },
       {
-        "path": "/feedPosts/{feedPostId}",
+        "path": "/servers/{serverId}",
         "definition": {
-          "entityName": "FeedPost",
-          "schema": {
-            "$ref": "#/backend/entities/FeedPost"
-          },
-          "description": "Contains all user-generated posts for the global 'Feed'. Posts are publicly readable, but write and delete operations are restricted to the original `authorId` stored within each document, ensuring authorization independence.",
-          "params": [
-            {
-              "name": "feedPostId",
-              "description": "The unique ID of a specific feed post."
-            }
-          ]
+          "entityName": "Server",
+          "schema": { "$ref": "#/backend/entities/Server" },
+          "description": "Top-level servers."
         }
       },
       {
-        "path": "/feedPosts/{feedPostId}/media/{feedMediaId}",
+        "path": "/servers/{serverId}/channels/{channelId}",
         "definition": {
-          "entityName": "FeedMedia",
-          "schema": {
-            "$ref": "#/backend/entities/FeedMedia"
-          },
-          "description": "Stores media attachments (images, videos) for specific feed posts. These documents include a denormalized `authorId` from the parent `FeedPost` to ensure authorization independence for write operations. Media items are publicly readable, but modifications are restricted to the post's author.",
-          "params": [
-            {
-              "name": "feedPostId",
-              "description": "The unique ID of the parent feed post."
-            },
-            {
-              "name": "feedMediaId",
-              "description": "The unique ID of a specific media item for the post."
-            }
-          ]
+          "entityName": "Channel",
+          "schema": { "$ref": "#/backend/entities/Channel" },
+          "description": "Channels inside a server."
         }
       },
       {
-        "path": "/feedPosts/{feedPostId}/comments/{feedCommentId}",
+        "path": "/servers/{serverId}/roles/{roleId}",
         "definition": {
-          "entityName": "FeedComment",
-          "schema": {
-            "$ref": "#/backend/entities/FeedComment"
-          },
-          "description": "Contains comments made on specific feed posts. Comments are publicly readable, and creation is allowed for any authenticated user. Update and delete operations are restricted to the `authorId` of the comment, which is stored within each document for authorization independence.",
-          "params": [
-            {
-              "name": "feedPostId",
-              "description": "The unique ID of the parent feed post."
-            },
-            {
-              "name": "feedCommentId",
-              "description": "The unique ID of a specific comment."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/feedPosts/{feedPostId}/reactions/{feedReactionId}",
-        "definition": {
-          "entityName": "FeedReaction",
-          "schema": {
-            "$ref": "#/backend/entities/FeedReaction"
-          },
-          "description": "Stores user reactions (likes, hearts) to specific feed posts. Reactions are publicly readable, and creation is allowed for any authenticated user. Update and delete operations are restricted to the `userId` who made the reaction, ensuring authorization independence.",
-          "params": [
-            {
-              "name": "feedPostId",
-              "description": "The unique ID of the parent feed post."
-            },
-            {
-              "name": "feedReactionId",
-              "description": "The unique ID of a specific reaction."
-            }
-          ]
+          "entityName": "Role",
+          "schema": { "$ref": "#/backend/entities/Role" },
+          "description": "Roles inside a server."
         }
       }
-    ],
-    "reasoning": "The Firestore structure for NexusChat's 'Feed' feature is designed to be secure, scalable, and easily debuggable, prioritizing authorization independence and query efficiency. \n\n1.  **User Profiles (`/users/{userId}`)**: User profiles are stored in a top-level collection, following the 'Private Data' access model. This ensures that each user's profile is directly accessible and mutable only by its owner (`request.auth.uid == userId`), providing simple and robust security rules for user-specific data.\n\n2.  **Global Feed Posts (`/feedPosts/{feedPostId}`)**: All main feed posts are housed in a top-level collection. This design choice facilitates efficient querying for the global feed (supporting QAPs for `list` operations). Each `FeedPost` document includes its `authorId`. This is critical for **Authorization Independence** as it allows security rules to verify ownership for write/delete operations (`request.auth.uid == resource.data.authorId`) without needing to fetch any parent document via `get()`. Read access to posts is generally public, allowing the 'Feed' to be a free-sharing space.\n\n3.  **Nested Media, Comments, and Reactions (`/feedPosts/{feedPostId}/media/{feedMediaId}`, `/feedPosts/{feedPostId}/comments/{feedCommentId}`, `/feedPosts/{feedPostId}/reactions/{feedReactionId}`)**: Subcollections are used for content directly related to a `FeedPost`. This hierarchical structure naturally groups related data, enhancing data locality and query patterns (e.g., getting all comments for a post). \n\n    *   **Authorization Independence for `FeedMedia`**: For `FeedMedia` documents, the `authorId` of the parent `FeedPost` is denormalized and stored within each `FeedMedia` document. This is a direct application of the **Authorization Independence via Denormalization** mandate. It ensures that authorization rules for modifying/deleting media can directly check `resource.data.authorId == request.auth.uid` without an expensive and potentially non-atomic `get()` call to the parent `FeedPost` document. This also makes `list` operations on media for a post secure and efficient.\n    *   **Authorization for `FeedComment` and `FeedReaction`**: For `FeedComment` and `FeedReaction` entities, the respective `authorId` (for comments) and `userId` (for reactions) are inherently part of their schemas. These fields are sufficient for enforcing ownership-based write/delete rules without needing to denormalize from the parent `FeedPost`, as their ownership is directly tied to the user performing the action, not the post's author, for modification. Read access for comments and reactions mirrors the public read access of their parent posts.\n\n**QAPs (Rules are not Filters) Implementation**: The structure supports `list` operations effectively. For example, a query to `/feedPosts` or `/feedPosts/{feedPostId}/comments` can be secured by rules that inspect each document's `authorId` (or `userId`) or rely on the collection's inherent security posture (e.g., public read access). The `isNsfw` flags in `FeedPost` and `FeedMedia` are explicitly for client-side content obfuscation, not for server-side access control, aligning with the principle that security rules should grant access based on authorization, not filter content based on attributes for display.\n\nOverall, this design prioritizes simple, explicit authorization logic directly within each document or based on the path, minimizing complex rule dependencies and enabling scalable data access."
+    ]
   }
 }

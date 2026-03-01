@@ -4,8 +4,9 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Plus, Compass, MessageSquare, Rss, PlusCircle } from 'lucide-react';
-import { MOCK_SERVERS } from '@/lib/mock-data';
+import { Compass, MessageSquare, Rss, PlusCircle, Plus } from 'lucide-react';
+import { useCollection, useFirestore, useUser, useMemoFirebase } from '@/firebase';
+import { collection, query } from 'firebase/firestore';
 import { cn } from '@/lib/utils';
 import {
   Tooltip,
@@ -13,14 +14,23 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { CreateServerDialog } from '@/components/server/CreateServerDialog';
 
 export function ServerSidebar() {
   const pathname = usePathname();
+  const db = useFirestore();
+  const { user } = useUser();
+
+  const serversQuery = useMemoFirebase(() => {
+    if (!db) return null;
+    return query(collection(db, 'servers'));
+  }, [db]);
+
+  const { data: servers } = useCollection(serversQuery);
 
   return (
     <div className="w-[72px] bg-sidebar flex flex-col items-center py-3 space-y-4 shrink-0">
       <TooltipProvider delayDuration={0}>
-        {/* Gruppo Navigazione Globale */}
         <div className="flex flex-col items-center space-y-4">
           <Tooltip>
             <TooltipTrigger asChild>
@@ -70,15 +80,14 @@ export function ServerSidebar() {
 
         <div className="w-8 h-[2px] bg-sidebar-border rounded-full" />
 
-        {/* Lista Server */}
         <div className="flex flex-col items-center space-y-4">
-          {MOCK_SERVERS.map((server) => {
+          {servers?.map((server) => {
             const isActive = pathname.includes(`/servers/${server.id}`);
             return (
               <Tooltip key={server.id}>
                 <TooltipTrigger asChild>
                   <Link
-                    href={`/servers/${server.id}/${server.channels[0].id}`}
+                    href={`/servers/${server.id}/default`}
                     className={cn(
                       "relative w-12 h-12 transition-all duration-200 group flex items-center justify-center",
                       "hover:rounded-[16px] rounded-[24px] overflow-hidden bg-sidebar-accent",
@@ -91,11 +100,13 @@ export function ServerSidebar() {
                         isActive ? "h-10 -left-0" : "h-5 group-hover:-left-1"
                       )} 
                     />
-                    <img 
-                      src={server.icon} 
-                      alt={server.name} 
-                      className="w-full h-full object-cover" 
-                    />
+                    {server.iconUrl ? (
+                      <img src={server.iconUrl} alt={server.name} className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-primary/10 text-primary font-bold">
+                        {server.name[0]}
+                      </div>
+                    )}
                   </Link>
                 </TooltipTrigger>
                 <TooltipContent side="right">{server.name}</TooltipContent>
@@ -103,14 +114,7 @@ export function ServerSidebar() {
             );
           })}
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button className="w-12 h-12 rounded-[24px] flex items-center justify-center transition-all duration-200 group bg-sidebar-accent hover:rounded-[16px] hover:bg-green-600">
-                <Plus className="text-green-600 group-hover:text-white" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="right">Aggiungi Server</TooltipContent>
-          </Tooltip>
+          <CreateServerDialog />
 
           <Tooltip>
             <TooltipTrigger asChild>
