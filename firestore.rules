@@ -1,38 +1,59 @@
-
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isSignedIn() { return request.auth != null; }
-    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
-    function isServerOwner(serverId) { 
-      return isSignedIn() && get(/databases/$(database)/documents/servers/$(serverId)).data.ownerId == request.auth.uid; 
+    // Funzioni di utilità per il controllo degli accessi
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    function isServerOwner(serverId) {
+      return isSignedIn() && get(/databases/$(database)/documents/servers/$(serverId)).data.ownerId == request.auth.uid;
     }
 
+    // Profili Utente: tutti gli autenticati possono vederli, solo il proprietario può scriverli
     match /users/{userId} {
       allow get, list: if isSignedIn();
       allow create, update: if isOwner(userId);
     }
 
+    // Server: chiunque sia loggato può vederli e cercarli
     match /servers/{serverId} {
-      allow read: if isSignedIn();
+      allow get, list: if isSignedIn();
       allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
-      allow update, delete: if isOwner(resource.data.ownerId);
+      allow update, delete: if isSignedIn() && resource.data.ownerId == request.auth.uid;
 
+      // Canali all'interno di un server
       match /channels/{channelId} {
-        allow read: if isSignedIn();
+        allow get, list: if isSignedIn();
         allow write: if isServerOwner(serverId);
       }
 
+      // Ruoli all'interno di un server
       match /roles/{roleId} {
-        allow read: if isSignedIn();
+        allow get, list: if isSignedIn();
         allow write: if isServerOwner(serverId);
       }
     }
 
+    // Feed Globale: lettura pubblica, creazione per i loggati, modifica solo per l'autore
     match /feedPosts/{postId} {
       allow read: if true;
       allow create: if isSignedIn();
-      allow update, delete: if isOwner(resource.data.authorId);
+      allow update, delete: if isSignedIn() && resource.data.authorId == request.auth.uid;
+      
+      // Reazioni e Commenti (Sotto-collezioni del feed)
+      match /reactions/{reactionId} {
+        allow read: if true;
+        allow write: if isSignedIn();
+      }
+      match /comments/{commentId} {
+        allow read: if true;
+        allow write: if isSignedIn();
+      }
     }
   }
 }
