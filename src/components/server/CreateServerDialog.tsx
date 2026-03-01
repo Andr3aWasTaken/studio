@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Plus, Loader2 } from 'lucide-react';
+import { Plus, Loader2, Server } from 'lucide-react';
 import { useUser, useFirestore } from '@/firebase';
 import { collection, doc, setDoc } from 'firebase/firestore';
 import { toast } from '@/hooks/use-toast';
@@ -47,7 +47,7 @@ export function CreateServerDialog() {
         createdAt: new Date().toISOString(),
       });
 
-      toast({ title: "Server creato con successo!" });
+      toast({ title: "Server creato con successo!", description: "Benvenuto nel tuo nuovo spazio nel Nexus." });
       setOpen(false);
       setName('');
       setIconUrl('');
@@ -64,40 +64,49 @@ export function CreateServerDialog() {
       <Tooltip>
         <TooltipTrigger asChild>
           <DialogTrigger asChild>
-            <button className="w-12 h-12 rounded-[24px] flex items-center justify-center transition-all duration-200 group bg-sidebar-accent hover:rounded-[16px] hover:bg-green-600">
-              <Plus className="text-green-600 group-hover:text-white" />
+            <button className="w-12 h-12 rounded-[24px] flex items-center justify-center transition-all duration-300 group bg-sidebar-accent hover:rounded-[16px] hover:bg-green-600 shadow-md">
+              <Plus className="text-green-600 group-hover:text-white transition-all w-6 h-6" />
             </button>
           </DialogTrigger>
         </TooltipTrigger>
-        <TooltipContent side="right">Aggiungi Server</TooltipContent>
+        <TooltipContent side="right">Crea un Server</TooltipContent>
       </Tooltip>
-      <DialogContent>
+      <DialogContent className="rounded-2xl sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Personalizza il tuo server</DialogTitle>
+          <DialogTitle className="flex items-center gap-2 text-2xl font-bold">
+            <Server className="w-6 h-6 text-primary" />
+            Personalizza il tuo server
+          </DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 py-4">
+        <form onSubmit={handleSubmit} className="space-y-6 py-4">
           <div className="space-y-2">
-            <Label htmlFor="serverName">Nome del Server</Label>
+            <Label htmlFor="serverName" className="text-xs uppercase font-bold text-muted-foreground">Nome del Server</Label>
             <Input 
               id="serverName" 
-              placeholder="Il mio fantastico server" 
+              className="h-11 rounded-lg bg-muted/30 focus-visible:ring-primary"
+              placeholder="es. La mia community" 
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
+              autoFocus
             />
+            <p className="text-[10px] text-muted-foreground italic">
+              Al momento della creazione, verrà creato automaticamente un canale <span className="font-bold">#generale</span>.
+            </p>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="iconUrl">URL Icona (opzionale)</Label>
+            <Label htmlFor="iconUrl" className="text-xs uppercase font-bold text-muted-foreground">URL Icona (opzionale)</Label>
             <Input 
               id="iconUrl" 
-              placeholder="https://..." 
+              className="h-11 rounded-lg bg-muted/30 focus-visible:ring-primary"
+              placeholder="https://immagine.jpg" 
               value={iconUrl}
               onChange={(e) => setIconUrl(e.target.value)}
             />
           </div>
           <DialogFooter>
-            <Button type="submit" disabled={isLoading || !name.trim()}>
-              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Crea"}
+            <Button type="submit" disabled={isLoading || !name.trim()} className="w-full h-11 font-bold shadow-lg shadow-primary/20">
+              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Crea Server"}
             </Button>
           </DialogFooter>
         </form>

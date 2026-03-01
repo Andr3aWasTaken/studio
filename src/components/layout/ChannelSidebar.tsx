@@ -36,7 +36,6 @@ export function ChannelSidebar() {
   const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
-    // Check initial theme
     const isDarkMode = document.documentElement.classList.contains('dark');
     setIsDark(isDarkMode);
   }, []);
@@ -53,7 +52,6 @@ export function ChannelSidebar() {
     }
   };
 
-  // Fetch Current Server Details
   const serversQuery = useMemoFirebase(() => {
     if (!db) return null;
     return query(collection(db, 'servers'));
@@ -61,14 +59,12 @@ export function ChannelSidebar() {
   const { data: servers } = useCollection(serversQuery);
   const currentServer = servers?.find(s => s.id === serverId);
 
-  // Fetch Channels
   const channelsQuery = useMemoFirebase(() => {
     if (!db || !serverId) return null;
     return query(collection(db, 'servers', serverId as string, 'channels'), orderBy('createdAt', 'asc'));
   }, [db, serverId]);
   const { data: channels } = useCollection(channelsQuery);
 
-  // Fetch Current User Profile for Preview
   const userDocRef = useMemoFirebase(() => {
     if (!db || !user?.uid) return null;
     return doc(db, 'users', user.uid);
@@ -90,7 +86,7 @@ export function ChannelSidebar() {
           {isOwner && <ServerSettingsDialog serverId={serverId as string} />}
           <button 
             onClick={toggleTheme}
-            className="p-1 hover:bg-muted-foreground/10 rounded transition-colors text-muted-foreground hover:text-foreground"
+            className="p-1.5 hover:bg-primary/10 rounded-lg transition-all text-muted-foreground hover:text-primary active:scale-90"
           >
             {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
@@ -98,12 +94,12 @@ export function ChannelSidebar() {
       </div>
 
       <ScrollArea className="flex-1">
-        <div className="p-2 space-y-4">
+        <div className="p-3 space-y-5">
           {serverId ? (
             <>
               <div className="space-y-1">
-                <div className="flex items-center justify-between px-2 mb-1">
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                <div className="flex items-center justify-between px-2 mb-2">
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
                     Canali di Testo
                   </p>
                   {isOwner && <AddChannelDialog serverId={serverId as string} type="text" />}
@@ -113,19 +109,19 @@ export function ChannelSidebar() {
                     key={channel.id}
                     href={`/servers/${serverId}/${channel.id}`}
                     className={cn(
-                      "flex items-center gap-2 px-2 py-1.5 rounded-md text-muted-foreground transition-colors group",
-                      channelId === channel.id ? "bg-secondary text-secondary-foreground font-medium" : "hover:bg-muted-foreground/10 hover:text-foreground"
+                      "flex items-center gap-2 px-3 py-1.5 rounded-lg text-muted-foreground transition-all group",
+                      channelId === channel.id ? "bg-primary/10 text-primary font-bold shadow-sm" : "hover:bg-primary/5 hover:text-primary"
                     )}
                   >
-                    <Hash className="w-4 h-4 opacity-70" />
-                    <span className="truncate">{channel.name}</span>
+                    <Hash className="w-4 h-4 opacity-70 group-hover:opacity-100" />
+                    <span className="truncate text-sm">{channel.name}</span>
                   </Link>
                 ))}
               </div>
 
               <div className="space-y-1">
-                <div className="flex items-center justify-between px-2 mb-1">
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                <div className="flex items-center justify-between px-2 mb-2">
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">
                     Canali Vocali
                   </p>
                   {isOwner && <AddChannelDialog serverId={serverId as string} type="voice" />}
@@ -133,18 +129,23 @@ export function ChannelSidebar() {
                 {channels?.filter(c => c.type === 'voice').map((channel) => (
                   <div
                     key={channel.id}
-                    className="flex items-center gap-2 px-2 py-1.5 rounded-md text-muted-foreground hover:bg-muted-foreground/10 hover:text-foreground cursor-pointer group"
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-muted-foreground hover:bg-primary/5 hover:text-primary cursor-pointer transition-all group"
                   >
-                    <Volume2 className="w-4 h-4 opacity-70" />
-                    <span className="truncate">{channel.name}</span>
+                    <Volume2 className="w-4 h-4 opacity-70 group-hover:opacity-100" />
+                    <span className="truncate text-sm">{channel.name}</span>
                   </div>
                 ))}
               </div>
             </>
           ) : (
-             <p className="px-4 py-8 text-sm text-center text-muted-foreground italic">
-               Seleziona un server o esplora il feed.
-             </p>
+             <div className="py-20 text-center space-y-4">
+               <div className="w-12 h-12 bg-muted-foreground/10 rounded-2xl flex items-center justify-center mx-auto opacity-20">
+                 <Hash className="w-6 h-6" />
+               </div>
+               <p className="px-4 text-xs text-muted-foreground italic leading-relaxed">
+                 Seleziona un server per vedere i canali o esplora il feed globale.
+               </p>
+             </div>
           )}
         </div>
       </ScrollArea>
@@ -152,32 +153,34 @@ export function ChannelSidebar() {
       <div className="p-2 bg-black/5 dark:bg-white/5 flex items-center gap-2 border-t border-border/50">
         <Popover>
           <PopoverTrigger asChild>
-            <div className="flex items-center gap-2 flex-1 cursor-pointer hover:bg-muted-foreground/10 p-1 rounded-md transition-colors min-w-0">
+            <div className="flex items-center gap-2 flex-1 cursor-pointer hover:bg-primary/10 p-1.5 rounded-lg transition-all min-w-0 group">
               <div className="relative shrink-0">
-                <Avatar className="w-8 h-8">
-                  <AvatarImage src={profileData?.profilePictureUrl || user?.photoURL || ''} />
-                  <AvatarFallback>{profileData?.username ? profileData.username[0] : user?.displayName ? user.displayName[0] : 'U'}</AvatarFallback>
+                <Avatar className="w-8 h-8 rounded-lg shadow-sm border border-border/50">
+                  <AvatarImage src={profileData?.profilePictureUrl || user?.photoURL || ''} className="object-cover" />
+                  <AvatarFallback className="rounded-lg">{profileData?.username ? profileData.username[0] : user?.displayName ? user.displayName[0] : 'U'}</AvatarFallback>
                 </Avatar>
-                <div className="absolute bottom-0 right-0 w-3 h-3 border-2 border-muted rounded-full bg-green-500" />
+                <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 border-2 border-muted rounded-full bg-green-500 shadow-sm" />
               </div>
               <div className="flex flex-col min-w-0 flex-1">
-                <span className="text-xs font-bold truncate">{profileData?.username || user?.displayName || "Utente Nexus"}</span>
-                <span className="text-[10px] text-muted-foreground truncate italic">Online</span>
+                <span className="text-xs font-bold truncate group-hover:text-primary">{profileData?.username || user?.displayName || "Utente Nexus"}</span>
+                <span className="text-[9px] text-muted-foreground truncate uppercase font-bold tracking-tighter opacity-70">Online</span>
               </div>
             </div>
           </PopoverTrigger>
           <PopoverContent side="top" align="start" className="w-72 p-0 overflow-hidden border-none shadow-2xl bg-card">
-            {/* User Profile Preview Card */}
             <div className="relative">
               <div className="h-20 bg-primary w-full overflow-hidden">
                 {profileData?.bannerUrl && (
                   <img src={profileData.bannerUrl} alt="Banner" className="w-full h-full object-cover" />
                 )}
+                {!profileData?.bannerUrl && (
+                  <div className="w-full h-full bg-gradient-to-br from-primary to-accent opacity-60" />
+                )}
               </div>
-              <div className="absolute top-12 left-4 p-1 bg-card rounded-full">
-                <Avatar className="w-16 h-16 border-2 border-card">
-                  <AvatarImage src={profileData?.profilePictureUrl || user?.photoURL || ''} />
-                  <AvatarFallback>{profileData?.username ? profileData.username[0] : 'U'}</AvatarFallback>
+              <div className="absolute top-12 left-4 p-1 bg-card rounded-[1.2rem] shadow-xl">
+                <Avatar className="w-16 h-16 border-2 border-card rounded-xl">
+                  <AvatarImage src={profileData?.profilePictureUrl || user?.photoURL || ''} className="object-cover" />
+                  <AvatarFallback className="rounded-xl">{profileData?.username ? profileData.username[0] : 'U'}</AvatarFallback>
                 </Avatar>
               </div>
             </div>
@@ -187,23 +190,23 @@ export function ChannelSidebar() {
                   {profileData?.username || user?.displayName || "Utente Nexus"}
                   <span className="text-muted-foreground font-normal text-xs">#{user?.uid.substring(0, 4)}</span>
                 </h4>
-                <div className="flex items-center gap-2 text-[10px] bg-muted px-2 py-0.5 rounded w-fit uppercase font-bold text-primary">
+                <div className="flex items-center gap-2 text-[10px] bg-primary/10 px-2 py-0.5 rounded-md uppercase font-bold text-primary w-fit">
                   <ShieldCheck className="w-3 h-3" />
                   Membro Nexus
                 </div>
               </div>
-              <div className="h-px bg-border/50" />
+              <div className="h-px bg-border/30" />
               <div className="space-y-1">
-                <p className="text-[10px] font-bold text-muted-foreground uppercase">Su di me</p>
-                <p className="text-xs text-foreground/80 line-clamp-3 leading-relaxed">
+                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Su di me</p>
+                <p className="text-xs text-foreground/80 line-clamp-3 leading-relaxed italic">
                   {profileData?.statusMessage || "Nessuna biografia impostata."}
                 </p>
               </div>
               <div className="pt-2 flex flex-col gap-2">
-                <Button asChild size="sm" variant="secondary" className="w-full h-8 text-xs font-bold">
+                <Button asChild size="sm" variant="secondary" className="w-full h-8 text-xs font-bold rounded-lg shadow-sm">
                   <Link href="/profile">
                     <Settings className="w-3 h-3 mr-2" />
-                    Impostazioni Profilo
+                    Modifica Profilo
                   </Link>
                 </Button>
               </div>
@@ -215,11 +218,11 @@ export function ChannelSidebar() {
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
-                <button onClick={handleLogout} className="p-1.5 hover:bg-destructive/10 rounded-md transition-colors text-muted-foreground hover:text-destructive">
+                <button onClick={handleLogout} className="p-2 hover:bg-destructive/10 rounded-lg transition-all text-muted-foreground hover:text-destructive active:scale-90">
                   <LogOut className="w-4 h-4" />
                 </button>
               </TooltipTrigger>
-              <TooltipContent>Logout</TooltipContent>
+              <TooltipContent side="top">Logout</TooltipContent>
             </Tooltip>
           </TooltipProvider>
         </div>
@@ -249,11 +252,11 @@ function AddChannelDialog({ serverId, type: initialType }: { serverId: string, t
         type,
         createdAt: new Date().toISOString()
       });
-      toast({ title: "Canale creato!" });
+      toast({ title: "Canale creato con successo!" });
       setOpen(false);
       setName('');
     } catch (e) {
-      toast({ title: "Errore", variant: "destructive" });
+      toast({ title: "Errore durante la creazione", variant: "destructive" });
     } finally {
       setLoading(false);
     }
@@ -262,29 +265,48 @@ function AddChannelDialog({ serverId, type: initialType }: { serverId: string, t
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <button className="hover:text-foreground transition-colors">
+        <button className="hover:text-primary transition-colors p-0.5 rounded bg-transparent active:scale-90">
           <Plus className="w-4 h-4" />
         </button>
       </DialogTrigger>
-      <DialogContent>
-        <DialogHeader><DialogTitle>Crea Canale</DialogTitle></DialogHeader>
-        <form onSubmit={handleAdd} className="space-y-4 py-4">
+      <DialogContent className="rounded-xl sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Plus className="w-5 h-5 text-primary" />
+            Crea nuovo canale
+          </DialogTitle>
+        </DialogHeader>
+        <form onSubmit={handleAdd} className="space-y-5 py-4">
           <div className="space-y-2">
-            <Label>Nome Canale</Label>
-            <Input value={name} onChange={e => setName(e.target.value)} placeholder="nuovo-canale" required />
+            <Label htmlFor="channelName" className="text-xs uppercase font-bold text-muted-foreground">Nome Canale</Label>
+            <div className="relative">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-bold opacity-50">#</span>
+              <Input 
+                id="channelName"
+                className="pl-7 h-11 rounded-lg bg-muted/30 focus-visible:ring-primary"
+                value={name} 
+                onChange={e => setName(e.target.value)} 
+                placeholder="es. generale-chat" 
+                required 
+              />
+            </div>
           </div>
           <div className="space-y-2">
-            <Label>Tipo</Label>
+            <Label className="text-xs uppercase font-bold text-muted-foreground">Tipo di canale</Label>
             <Select value={type} onValueChange={(v: any) => setType(v)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem value="text">Testo</SelectItem>
-                <SelectItem value="voice">Voce</SelectItem>
+              <SelectTrigger className="h-11 rounded-lg">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="rounded-lg shadow-xl border-none">
+                <SelectItem value="text" className="rounded-md">Testo — Chatta via messaggi</SelectItem>
+                <SelectItem value="voice" className="rounded-md">Voce — Parla con la community</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <DialogFooter>
-            <Button type="submit" disabled={loading}>Crea</Button>
+            <Button type="submit" disabled={loading} className="w-full h-11 font-bold shadow-lg shadow-primary/20">
+              {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Crea Canale"}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
