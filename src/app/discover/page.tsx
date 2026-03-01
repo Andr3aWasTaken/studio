@@ -12,13 +12,13 @@ import { MOCK_SERVERS } from '@/lib/mock-data';
 export default function DiscoverPage() {
   return (
     <AppLayout>
-      <div className="flex-1 overflow-y-auto bg-[#F0F4F7]">
-        <div className="relative h-64 bg-primary flex flex-col items-center justify-center text-white text-center p-8 overflow-hidden">
+      <div className="flex-1 overflow-y-auto bg-muted/10">
+        <div className="relative h-64 bg-primary flex flex-col items-center justify-center text-primary-foreground text-center p-8 overflow-hidden">
           <div className="absolute inset-0 opacity-20 pointer-events-none">
             <Compass className="w-full h-full scale-150 rotate-12" />
           </div>
           <h1 className="text-4xl font-bold mb-4 z-10">Find your community on NexusChat</h1>
-          <p className="text-xl max-w-2xl z-10">From gaming to art, there's a place for everyone. Discovery starts here.</p>
+          <p className="text-xl max-w-2xl z-10 opacity-90">From gaming to art, there's a place for everyone. Discovery starts here.</p>
           <div className="mt-8 w-full max-w-lg relative z-10">
             <Input 
               placeholder="Search for servers..." 
@@ -41,12 +41,12 @@ export default function DiscoverPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {MOCK_SERVERS.map(server => (
-              <Card key={server.id} className="overflow-hidden hover:shadow-lg transition-shadow border-none">
+              <Card key={server.id} className="overflow-hidden hover:shadow-lg transition-shadow border-none shadow-sm">
                 <div className="h-32 bg-accent/20 relative">
                   <img src={`https://picsum.photos/seed/${server.id}-banner/600/200`} className="w-full h-full object-cover opacity-80" alt="" />
                 </div>
                 <div className="px-4 -mt-8 relative z-10">
-                  <div className="w-16 h-16 rounded-2xl bg-white p-1 shadow-md">
+                  <div className="w-16 h-16 rounded-2xl bg-card p-1 shadow-md">
                     <img src={server.icon} className="w-full h-full rounded-xl object-cover" alt="" />
                   </div>
                 </div>

@@ -1,10 +1,10 @@
 
 "use client"
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { Hash, Settings, LogOut, Plus, Volume2 } from 'lucide-react';
+import { Hash, Settings, LogOut, Plus, Volume2, Moon, Sun } from 'lucide-react';
 import { useUser, useAuth, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, orderBy, doc, setDoc } from 'firebase/firestore';
 import { signOut } from 'firebase/auth';
@@ -31,14 +31,28 @@ export function ChannelSidebar() {
   const auth = useAuth();
   const db = useFirestore();
   const router = useRouter();
-
-  // Fetch Server Details
-  const serverQuery = useMemoFirebase(() => {
-    if (!db || !serverId) return null;
-    return doc(db, 'servers', serverId as string);
-  }, [db, serverId]);
   
-  // Per semplicità usiamo useCollection per trovare il server corrente
+  const [isDark, setIsDark] = useState(false);
+
+  useEffect(() => {
+    // Check initial theme
+    const isDarkMode = document.documentElement.classList.contains('dark');
+    setIsDark(isDarkMode);
+  }, []);
+
+  const toggleTheme = () => {
+    const newMode = !isDark;
+    setIsDark(newMode);
+    if (newMode) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
+    }
+  };
+
+  // Fetch Current Server Details
   const serversQuery = useMemoFirebase(() => {
     if (!db) return null;
     return query(collection(db, 'servers'));
@@ -64,7 +78,15 @@ export function ChannelSidebar() {
     <div className="w-60 bg-muted flex flex-col shrink-0 border-r border-border/50">
       <div className="h-12 px-4 flex items-center justify-between shadow-sm border-b border-border/50 font-bold text-foreground">
         <span className="truncate">{currentServer?.name || "NexusChat"}</span>
-        {isOwner && <ServerSettingsDialog serverId={serverId as string} />}
+        <div className="flex items-center gap-1">
+          {isOwner && <ServerSettingsDialog serverId={serverId as string} />}
+          <button 
+            onClick={toggleTheme}
+            className="p-1 hover:bg-muted-foreground/10 rounded transition-colors text-muted-foreground hover:text-foreground"
+          >
+            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+        </div>
       </div>
 
       <ScrollArea className="flex-1">
@@ -119,7 +141,7 @@ export function ChannelSidebar() {
         </div>
       </ScrollArea>
 
-      <div className="p-2 bg-black/5 flex items-center gap-2 border-t border-border/50">
+      <div className="p-2 bg-black/5 dark:bg-white/5 flex items-center gap-2 border-t border-border/50">
         <div className="relative">
           <Avatar className="w-8 h-8">
             <AvatarImage src={user?.photoURL || ''} />

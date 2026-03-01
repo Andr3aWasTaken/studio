@@ -22,7 +22,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <body className={`${ptSans.variable} font-body antialiased bg-background text-foreground h-screen overflow-hidden`}>
         <FirebaseClientProvider>
           {children}
