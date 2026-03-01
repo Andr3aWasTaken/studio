@@ -1,10 +1,10 @@
-
 "use client"
 
 import React, { useState, useEffect, useRef } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useUser, useFirestore, useDoc, useMemoFirebase } from '@/firebase';
-import { doc, setDoc } from 'firebase/firestore';
+import { doc } from 'firebase/firestore';
+import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -78,43 +78,28 @@ export default function ProfilePage() {
     reader.readAsDataURL(file);
   };
 
-  const handleSave = async () => {
+  const handleSave = () => {
     if (!user || !db) return;
     
     setIsSaving(true);
-    try {
-      await setDoc(doc(db, 'users', user.uid), {
-        id: user.uid,
-        username,
-        statusMessage,
-        profilePictureUrl: avatarUrl,
-        bannerUrl: bannerUrl,
-        updatedAt: new Date().toISOString(),
-        createdAt: profileData?.createdAt || new Date().toISOString()
-      }, { merge: true });
+    const docRef = doc(db, 'users', user.uid);
+    
+    setDocumentNonBlocking(docRef, {
+      id: user.uid,
+      username,
+      statusMessage,
+      profilePictureUrl: avatarUrl,
+      bannerUrl: bannerUrl,
+      updatedAt: new Date().toISOString(),
+      createdAt: profileData?.createdAt || new Date().toISOString()
+    }, { merge: true });
 
-      toast({
-        title: "Profilo Aggiornato",
-        description: "Le tue modifiche sono state salvate con successo."
-      });
-      setIsEditing(false);
-    } catch (error: any) {
-      console.error(error);
-      let errorMessage = "Impossibile salvare le modifiche.";
-      
-      // Gestione specifica per il limite di dimensione di Firestore (1MB)
-      if (error.code === 'invalid-argument' || error.message?.toLowerCase().includes('too large')) {
-        errorMessage = "L'immagine è troppo pesante per il database (limite Firestore: 1MB). Prova con un file più piccolo o ottimizzato.";
-      }
-
-      toast({
-        variant: "destructive",
-        title: "Errore di Salvataggio",
-        description: errorMessage
-      });
-    } finally {
-      setIsSaving(false);
-    }
+    toast({
+      title: "Profilo Aggiornato",
+      description: "Le tue modifiche sono state salvate con successo."
+    });
+    setIsEditing(false);
+    setIsSaving(false);
   };
 
   if (isUserLoading || isProfileLoading) {

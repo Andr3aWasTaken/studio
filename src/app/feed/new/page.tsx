@@ -1,4 +1,3 @@
-
 "use client"
 
 import React, { useState } from 'react';
@@ -13,7 +12,8 @@ import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/componen
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ArrowLeft, ImageIcon, Music, Film, Type, Loader2, AlertTriangle, Sparkles } from 'lucide-react';
 import { useUser, useFirestore } from '@/firebase';
-import { collection, doc, setDoc } from 'firebase/firestore';
+import { collection, doc } from 'firebase/firestore';
+import { setDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { toast } from '@/hooks/use-toast';
 
 export default function NewPostPage() {
@@ -27,7 +27,7 @@ export default function NewPostPage() {
   const [isNsfw, setIsNsfw] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !db) {
       toast({ title: "Devi aver effettuato l'accesso per postare", variant: "destructive" });
@@ -36,28 +36,23 @@ export default function NewPostPage() {
     if (!content.trim() && !mediaUrl.trim()) return;
 
     setIsLoading(true);
-    try {
-      const postRef = doc(collection(db, 'feedPosts'));
-      await setDoc(postRef, {
-        id: postRef.id,
-        authorId: user.uid,
-        authorName: user.displayName || 'Utente Anonimo',
-        authorAvatar: user.photoURL || `https://picsum.photos/seed/${user.uid}/200/200`,
-        content,
-        mediaUrl: mediaType === 'text' ? '' : mediaUrl,
-        mediaType,
-        isNsfw,
-        createdAt: new Date().toISOString(),
-      });
+    const postRef = doc(collection(db, 'feedPosts'));
+    
+    setDocumentNonBlocking(postRef, {
+      id: postRef.id,
+      authorId: user.uid,
+      authorName: user.displayName || 'Utente Anonimo',
+      authorAvatar: user.photoURL || `https://picsum.photos/seed/${user.uid}/200/200`,
+      content,
+      mediaUrl: mediaType === 'text' ? '' : mediaUrl,
+      mediaType,
+      isNsfw,
+      createdAt: new Date().toISOString(),
+    }, { merge: true });
 
-      toast({ title: "Post pubblicato nel Nexus!" });
-      router.push('/feed');
-    } catch (error) {
-      console.error(error);
-      toast({ title: "Errore durante la pubblicazione", variant: "destructive" });
-    } finally {
-      setIsLoading(false);
-    }
+    toast({ title: "Post pubblicato nel Nexus!" });
+    setIsLoading(false);
+    router.push('/feed');
   };
 
   return (
