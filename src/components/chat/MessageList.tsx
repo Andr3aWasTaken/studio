@@ -1,7 +1,7 @@
 
 "use client"
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { User } from '@/lib/mock-data';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { format } from 'date-fns';
@@ -18,6 +18,12 @@ interface MessageListProps {
 }
 
 export function MessageList({ messages }: MessageListProps) {
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
   return (
     <div className="flex-1 overflow-y-auto p-4 space-y-4">
       {messages.length === 0 && (
@@ -40,7 +46,7 @@ export function MessageList({ messages }: MessageListProps) {
                 {message.user.username}
               </span>
               <span className="text-[11px] text-muted-foreground">
-                {format(message.timestamp, 'HH:mm')}
+                {isMounted ? format(message.timestamp, 'HH:mm') : null}
               </span>
             </div>
             <p className="text-sm text-foreground/90 whitespace-pre-wrap leading-relaxed">

@@ -1,7 +1,7 @@
 
 "use client"
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { MessageList, Message } from '@/components/chat/MessageList';
 import { MessageInput } from '@/components/chat/MessageInput';
@@ -9,14 +9,19 @@ import { CURRENT_USER } from '@/lib/mock-data';
 import { UserCircle } from 'lucide-react';
 
 export default function Home() {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: 'm1',
-      user: { id: 'bot', username: 'NexusBot', avatar: 'https://picsum.photos/seed/bot/200/200', status: 'online' },
-      content: "Welcome to NexusChat! This is your home base for Direct Messages. Click on a friend in the sidebar to start chatting, or explore servers on the left.",
-      timestamp: new Date(Date.now() - 3600000)
-    }
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
+
+  useEffect(() => {
+    // Initialize welcome message only on client to avoid hydration mismatch
+    setMessages([
+      {
+        id: 'm1',
+        user: { id: 'bot', username: 'NexusBot', avatar: 'https://picsum.photos/seed/bot/200/200', status: 'online' },
+        content: "Welcome to NexusChat! This is your home base for Direct Messages. Click on a friend in the sidebar to start chatting, or explore servers on the left.",
+        timestamp: new Date(Date.now() - 3600000)
+      }
+    ]);
+  }, []);
 
   const handleSendMessage = (content: string) => {
     const newMessage: Message = {
@@ -25,7 +30,7 @@ export default function Home() {
       content,
       timestamp: new Date()
     };
-    setMessages([...messages, newMessage]);
+    setMessages(prev => [...prev, newMessage]);
   };
 
   return (
