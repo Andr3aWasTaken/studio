@@ -1,3 +1,4 @@
+
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
@@ -30,6 +31,10 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Optimization to prevent heavy recompilation loops
+  experimental: {
+    scrollRestoration: true,
+  }
 };
 
 export default nextConfig;

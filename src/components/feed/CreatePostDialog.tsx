@@ -39,7 +39,7 @@ export function CreatePostDialog({ trigger }: CreatePostDialogProps) {
       await setDoc(postRef, {
         id: postRef.id,
         authorId: user.uid,
-        authorName: user.displayName || 'Anonimo',
+        authorName: user.displayName || 'Anonymous',
         authorAvatar: user.photoURL || `https://picsum.photos/seed/${user.uid}/200/200`,
         content,
         mediaUrl: mediaType === 'text' ? '' : mediaUrl,
@@ -48,12 +48,12 @@ export function CreatePostDialog({ trigger }: CreatePostDialogProps) {
         createdAt: new Date().toISOString(),
       });
 
-      toast({ title: "Post pubblicato con successo!" });
+      toast({ title: "Post published successfully!" });
       setOpen(false);
       resetForm();
     } catch (error) {
       console.error(error);
-      toast({ title: "Errore durante la pubblicazione", variant: "destructive" });
+      toast({ title: "Error during publication", variant: "destructive" });
     } finally {
       setIsLoading(false);
     }
@@ -74,20 +74,20 @@ export function CreatePostDialog({ trigger }: CreatePostDialogProps) {
         {trigger || (
           <Button className="rounded-full gap-2 bg-primary hover:bg-primary/90 shadow-lg">
             <Plus className="w-4 h-4" />
-            <span className="hidden sm:inline">Nuovo Post</span>
+            <span className="hidden sm:inline">New Post</span>
           </Button>
         )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
-          <DialogTitle>Condividi qualcosa nel Nexus</DialogTitle>
+          <DialogTitle>Share something in the Nexus</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-6 py-4">
           <div className="space-y-2">
-            <Label htmlFor="content">Il tuo messaggio</Label>
+            <Label htmlFor="content">Your message</Label>
             <Textarea 
               id="content" 
-              placeholder="Cosa vuoi dire alla community oggi?" 
+              placeholder="What's on your mind today?" 
               value={content}
               onChange={(e) => setContent(e.target.value)}
               className="resize-none h-24 focus-visible:ring-primary"
@@ -96,25 +96,25 @@ export function CreatePostDialog({ trigger }: CreatePostDialogProps) {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Tipo di Media</Label>
+              <Label>Media Type</Label>
               <Select value={mediaType} onValueChange={(value: any) => setMediaType(value)}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Scegli tipo" />
+                  <SelectValue placeholder="Choose type" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="text">
                     <div className="flex items-center gap-2">
-                      <Type className="w-4 h-4" /> Solo Testo
+                      <Type className="w-4 h-4" /> Text Only
                     </div>
                   </SelectItem>
                   <SelectItem value="image">
                     <div className="flex items-center gap-2">
-                      <ImageIcon className="w-4 h-4" /> Immagine
+                      <ImageIcon className="w-4 h-4" /> Image
                     </div>
                   </SelectItem>
                   <SelectItem value="audio">
                     <div className="flex items-center gap-2">
-                      <Music className="w-4 h-4" /> Audio / Canzone
+                      <Music className="w-4 h-4" /> Audio / Music
                     </div>
                   </SelectItem>
                   <SelectItem value="video">
@@ -128,7 +128,7 @@ export function CreatePostDialog({ trigger }: CreatePostDialogProps) {
 
             {mediaType !== 'text' && (
               <div className="space-y-2">
-                <Label htmlFor="media">URL del file</Label>
+                <Label htmlFor="media">File URL</Label>
                 <Input 
                   id="media" 
                   placeholder="https://..." 
@@ -144,10 +144,10 @@ export function CreatePostDialog({ trigger }: CreatePostDialogProps) {
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-orange-500" />
-                <Label htmlFor="nsfw" className="font-bold">Contenuto NSFW</Label>
+                <Label htmlFor="nsfw" className="font-bold">NSFW Content</Label>
               </div>
               <p className="text-xs text-muted-foreground">
-                Offusca il contenuto multimediale sensibile.
+                Blur sensitive multimedia content.
               </p>
             </div>
             <Switch 
@@ -163,7 +163,7 @@ export function CreatePostDialog({ trigger }: CreatePostDialogProps) {
               disabled={isLoading || (!content.trim() && !mediaUrl.trim())}
               className="w-full sm:w-auto min-w-[120px]"
             >
-              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Pubblica"}
+              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Publish"}
             </Button>
           </DialogFooter>
         </form>
